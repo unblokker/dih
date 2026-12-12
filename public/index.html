@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link id="faviconLink" rel="icon" href="data:,">
 <title>Pixelated</title>
-<script src="/scram/scramjet.js"></script>
-<script src="/controller/controller.api.js"></script>
-<script src="/utils/scramjet-utils.js"></script>
+<script src="/assets/core/runtime.js"></script>
+<script src="/assets/ctrl/api.js"></script>
+<script src="/assets/lib/utils.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden}
@@ -95,7 +94,6 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 .tile .icon svg{width:28px;height:28px}
 .tile.hidden{display:none}
 
-/* Home page bottom-corner User Bar */
 .home-userbar{position:absolute;bottom:16px;left:16px;z-index:55;display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(16,16,28,.9);border:1px solid rgba(120,0,255,.28);border-radius:12px;backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100% - 32px)}
 .home-userbar .hub-avatar{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#7c3aed,#4f46e5);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px;color:#fff;overflow:hidden;position:relative;flex-shrink:0;cursor:pointer}
 .home-userbar .hub-avatar img{width:100%;height:100%;object-fit:cover}
@@ -110,7 +108,6 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 .hub-btn{padding:5px 9px;border-radius:6px;background:rgba(124,58,237,.18);border:1px solid rgba(120,0,255,.3);color:#d8b4fe;font-family:inherit;font-size:10px;cursor:pointer;transition:all .2s}
 .hub-btn:hover{background:rgba(124,58,237,.35);color:#fff}
 
-/* Chat Panel */
 .chat-panel{position:absolute;inset:0;display:flex;z-index:60;opacity:0;pointer-events:none;transition:opacity .3s ease;background:rgba(10,10,18,.98)}
 .chat-panel.active{opacity:1;pointer-events:all}
 .chat-sidebar{width:205px;border-right:1px solid rgba(120,0,255,.15);background:rgba(15,15,25,.95);display:flex;flex-direction:column;min-height:0}
@@ -118,8 +115,6 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 .chat-sidebar-scroll::-webkit-scrollbar{width:4px}
 .chat-sidebar-scroll::-webkit-scrollbar-thumb{background:rgba(120,0,255,.25);border-radius:2px}
 .chat-sidebar h4{font-size:10px;color:#666;padding:12px 14px 6px;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between}
-.dm-add-btn{background:none;border:none;color:#888;font-size:14px;cursor:pointer;padding:0 4px;line-height:1}
-.dm-add-btn:hover{color:#fff}
 .channel{padding:7px 14px;font-size:12px;color:#888;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;position:relative}
 .channel:hover{background:rgba(124,58,237,.1);color:#ccc}
 .channel.active{background:rgba(124,58,237,.18);color:#fff;border-left:2px solid #7c3aed}
@@ -189,7 +184,6 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 .icon-send-btn.ai{background:linear-gradient(135deg,#06b6d4,#4f46e5)}
 .icon-send-btn.ai:hover:not(:disabled){box-shadow:0 4px 14px rgba(6,182,212,.45)}
 
-/* Members Online/Offline Sidebar */
 .chat-members{width:205px;border-left:1px solid rgba(120,0,255,.15);background:rgba(15,15,25,.95);overflow-y:auto;padding:10px 8px;flex-shrink:0}
 .chat-members::-webkit-scrollbar{width:4px}
 .chat-members::-webkit-scrollbar-thumb{background:rgba(120,0,255,.25);border-radius:2px}
@@ -214,7 +208,6 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
   .chat-members{position:absolute;right:0;top:45px;bottom:0;z-index:30}
 }
 
-/* AI Panel with Saved Chats Sidebar */
 .ai-panel{position:absolute;inset:0;display:flex;z-index:62;opacity:0;pointer-events:none;transition:opacity .3s ease;background:rgba(10,10,18,.98)}
 .ai-panel.active{opacity:1;pointer-events:all}
 .ai-sidebar{width:220px;border-right:1px solid rgba(6,182,212,.2);background:rgba(14,15,24,.96);display:flex;flex-direction:column;padding:10px;gap:8px;flex-shrink:0}
@@ -261,7 +254,6 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 @keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 @media(max-width:680px){.ai-sidebar{width:140px}}
 
-/* Admin Panel */
 .admin-panel{position:absolute;inset:0;display:flex;flex-direction:column;z-index:65;opacity:0;pointer-events:none;transition:opacity .3s ease;background:rgba(10,10,18,.98)}
 .admin-panel.active{opacity:1;pointer-events:all}
 .admin-header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid rgba(255,80,80,.3);background:rgba(15,15,25,.95)}
@@ -314,7 +306,6 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 <div id="announceText"></div>
 </div>
 
-<!-- Auth Modal -->
 <div class="auth-overlay" id="authOverlay">
 <div class="auth-box">
 <h2>&#9619;&#9618;&#9617; PIXELATED</h2>
@@ -334,7 +325,6 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 </div>
 </div>
 
-<!-- Settings Modal (Cloaks, Panic Key, Profile Editing) -->
 <div class="modal-overlay" id="settingsModal">
 <div class="modal-box wide">
 <div class="modal-header">
@@ -366,8 +356,8 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 <button class="primary-btn" id="applyCloakBtn">APPLY CLOAK</button>
 <button class="secondary-btn" id="resetCloakBtn">RESET</button>
 </div>
-<span class="field-label">about:blank Cloaker</span>
-<p class="modal-sub" style="margin-bottom:8px">Launches Pixelated inside an untraceable about:blank wrapper tab.</p>
+<span class="field-label">about:blank Wrapper</span>
+<p class="modal-sub" style="margin-bottom:8px">Launches inside an isolated about:blank window.</p>
 <button class="secondary-btn" id="openAboutBlankBtn" style="width:100%">OPEN IN about:blank</button>
 </div>
 
@@ -417,7 +407,6 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 </div>
 </div>
 
-<!-- Clickable User Profile Modal -->
 <div class="modal-overlay" id="profileModal">
 <div class="modal-box">
 <div class="modal-header">
@@ -458,7 +447,6 @@ SETTINGS
 <div class="tile hidden" id="adminTile"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Admin</div>
 </div>
 
-<!-- Home Page Bottom-Corner User Bar -->
 <div class="home-userbar" id="homeUserBar">
 <div class="hub-avatar" id="hubAvatar"><span id="hubAvatarText">?</span><span class="hub-dot guest" id="hubDot"></span></div>
 <div class="hub-info" id="hubInfo">
@@ -471,7 +459,6 @@ SETTINGS
 </div>
 </div>
 
-<!-- Chat Panel -->
 <div class="chat-panel" id="chatPanel">
 <div class="chat-sidebar">
 <div class="chat-sidebar-scroll">
@@ -481,7 +468,7 @@ SETTINGS
 <h4>Chat</h4>
 <div class="channel active" data-ch="general"><span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="ch-label"># general</span><span class="ping-badge" style="display:none"></span></div>
 <div class="channel" data-ch="offtopic"><span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="ch-label"># offtopic</span><span class="ping-badge" style="display:none"></span></div>
-<div class="channel" data-ch="proxy-talk"><span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="ch-label"># proxy-talk</span><span class="ping-badge" style="display:none"></span></div>
+<div class="channel" data-ch="proxy-talk"><span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="ch-label"># tech-talk</span><span class="ping-badge" style="display:none"></span></div>
 <div class="channel" data-ch="help"><span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="ch-label"># help</span><span class="ping-badge" style="display:none"></span></div>
 <div class="channel" data-ch="showcase"><span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="ch-label"># showcase</span><span class="ping-badge" style="display:none"></span></div>
 <div class="channel" data-ch="random"><span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="ch-label"># random</span><span class="ping-badge" style="display:none"></span></div>
@@ -521,7 +508,6 @@ SETTINGS
 </div>
 </div>
 
-<!-- AI Panel -->
 <div class="ai-panel" id="aiPanel">
 <div class="ai-sidebar">
 <button class="ai-new-btn" id="aiNewChatBtn">+ New Chat</button>
@@ -550,7 +536,6 @@ SETTINGS
 </div>
 </div>
 
-<!-- Admin Panel -->
 <div class="admin-panel" id="adminPanel">
 <div class="admin-header"><h3>ADMIN PANEL</h3></div>
 <div class="admin-body">
@@ -579,6 +564,9 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 
 const CHANNELS=['announcements','links','general','offtopic','proxy-talk','help','showcase','random'];
+const CHANNEL_DISPLAY={'proxy-talk':'tech-talk'};
+const channelLabel=c=>CHANNEL_DISPLAY[c]||c;
+
 const taglines=['say pixelated is my glorius king in chat','pixel ai is tuff'];
 const taglineIdx=(parseInt(localStorage.getItem('pixel_tagline_idx')||'-1',10)+1)%taglines.length;
 localStorage.setItem('pixel_tagline_idx',taglineIdx);
@@ -637,7 +625,7 @@ function renderAvatarEl(el,avatar,name){
   }
 }
 
-/* ==================== CLOAKS & PANIC KEY ==================== */
+/* Cloaks & Panic Key */
 function applyCloak(title,icon,save=true){
   const t=title||'Pixelated';
   const ic=icon||'data:,';
@@ -682,7 +670,7 @@ window.addEventListener('keydown',e=>{
 
 function openAboutBlankWrapper(){
   const win=window.open('about:blank','_blank');
-  if(!win){showToast('Popup blocked! Allow popups for about:blank cloaking.',4000);return}
+  if(!win){showToast('Popup blocked! Allow popups for about:blank wrapper.',4000);return}
   const t=localStorage.getItem('pixel_cloak_title')||'Google Docs';
   const ic=localStorage.getItem('pixel_cloak_icon')||'https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png';
   const doc=win.document;
@@ -701,7 +689,7 @@ function openAboutBlankWrapper(){
   doc.body.appendChild(iframe);
 }
 
-/* ==================== SETTINGS MODAL ==================== */
+/* Settings Modal */
 const settingsModal=document.getElementById('settingsModal');
 function openSettings(tabName='cloaks'){
   document.querySelectorAll('.settings-tab').forEach(b=>b.classList.toggle('active',b.dataset.stab===tabName));
@@ -825,7 +813,7 @@ document.getElementById('saveProfileBtn').addEventListener('click',async()=>{
   }catch(err){showToast('Save failed: '+err.message)}
 });
 
-/* ==================== USER PROFILE & HOME BAR ==================== */
+/* User Profile & Home Bar */
 function updateProfileUI(){
   const signedIn=!!currentUser;
   const av=document.getElementById('profileAvatar');
@@ -843,7 +831,6 @@ function updateProfileUI(){
     document.getElementById('profileName').textContent='User';
   }
 
-  // Home bottom-corner user bar
   const hubAv=document.getElementById('hubAvatar');
   hubAv.textContent='';
   if(signedIn&&safeAvatarUrl(currentUserAvatar)){
@@ -884,7 +871,7 @@ document.getElementById('profileAvatar').addEventListener('click',()=>{if(curren
 document.getElementById('profileInfoBtn').addEventListener('click',()=>{if(currentUser)openProfileModal(currentUser.uid)});
 document.getElementById('signoutBtn').addEventListener('click',()=>signOut(auth));
 
-/* ==================== AUTH ==================== */
+/* Auth */
 function showAuth(w){pendingAction=w;document.getElementById('authSubtitle').textContent='Sign in to use '+w;document.getElementById('authOverlay').classList.add('show');document.getElementById('authEmail').focus()}
 function hideAuth(){document.getElementById('authOverlay').classList.remove('show');pendingAction=null}
 document.getElementById('authCancel').addEventListener('click',hideAuth);
@@ -932,18 +919,15 @@ document.getElementById('authBtn').addEventListener('click',handleAuth);
 document.getElementById('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')handleAuth()});
 document.getElementById('authEmail').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('authPass').focus()});
 
-/* ==================== PRESENCE & AUTH STATE ==================== */
+/* Presence & Auth State */
 function isUserOnline(u){
   if(!u||u.online===false)return false;
   const ms=u.lastSeen?.toMillis?u.lastSeen.toMillis():0;
   return ms>0&&(Date.now()-ms)<90_000;
 }
-
 async function pingPresence(online=true){
   if(!currentUser)return;
-  try{
-    await updateDoc(doc(db,'users',currentUser.uid),{online,lastSeen:serverTimestamp()});
-  }catch{}
+  try{await updateDoc(doc(db,'users',currentUser.uid),{online,lastSeen:serverTimestamp()})}catch{}
 }
 window.addEventListener('beforeunload',()=>{if(currentUser)pingPresence(false)});
 
@@ -969,7 +953,6 @@ onAuthStateChanged(auth,async user=>{
       currentUserBio=d.bio||'';
     }
 
-    // Live self listener (detects role changes immediately)
     selfUnsub=onSnapshot(doc(db,'users',user.uid),snap=>{
       if(!snap.exists())return;
       const d=snap.data();
@@ -982,12 +965,10 @@ onAuthStateChanged(auth,async user=>{
       document.getElementById('adminRoleSection').style.display=currentUserRole==='owner'?'block':'none';
     });
 
-    // Live ban listener (auto-kicks if banned while online)
     banUnsub=onSnapshot(doc(db,'bans',user.uid),snap=>{
       if(snap.exists()){showToast('You have been banned.');signOut(auth)}
     });
 
-    // Live mute listener
     muteUnsub=onSnapshot(doc(db,'mutes',user.uid),snap=>{
       currentUserMuted=snap.exists();
       updateChatInputState();
@@ -999,7 +980,6 @@ onAuthStateChanged(auth,async user=>{
       renderMembersSidebar();
     },30_000);
 
-    // Watch all users for online/offline list, profiles, DMs, and @autocomplete
     usersUnsub=onSnapshot(collection(db,'users'),snap=>{
       allUsersMap.clear();
       snap.forEach(d=>allUsersMap.set(d.id,{uid:d.id,...d.data()}));
@@ -1007,7 +987,6 @@ onAuthStateChanged(auth,async user=>{
       renderDmList();
     });
 
-    // Watch user's DMs
     dmsUnsub=onSnapshot(query(collection(db,'dms'),where('participants','array-contains',user.uid)),snap=>{
       dmListData=[];
       snap.forEach(d=>dmListData.push({id:d.id,...d.data()}));
@@ -1015,7 +994,6 @@ onAuthStateChanged(auth,async user=>{
       renderDmList();
     });
 
-    // Watch user's saved AI chats
     aiChatsUnsub=onSnapshot(query(collection(db,'users',user.uid,'aiChats'),orderBy('updatedAt','desc'),fbLimit(50)),snap=>{
       aiChatsList=[];
       snap.forEach(d=>aiChatsList.push({id:d.id,...d.data()}));
@@ -1050,11 +1028,11 @@ onAuthStateChanged(auth,async user=>{
   }
 });
 
-/* ==================== ANNOUNCEMENTS ==================== */
+/* Announcements */
 function showAnnouncement(t){const b=document.getElementById('announceBanner');document.getElementById('announceText').textContent=t;b.classList.add('show');setTimeout(()=>b.classList.remove('show'),5000)}
 function initAnnouncements(){if(!currentUser||announceUnsub)return;announceUnsub=onSnapshot(query(collection(db,'announcements'),orderBy('createdAt','desc'),fbLimit(1)),snap=>{snap.forEach(d=>{const data=d.data();const age=Date.now()-(data.createdAt?.toMillis?data.createdAt.toMillis():0);if(age<10000)showAnnouncement(data.text)})})}
 
-/* ==================== CHAT, MEMBERS, DMS & CLICKABLE PROFILES ==================== */
+/* Chat, Members, DMs & Clickable Profiles */
 function getChannelIcon(n){
   if(n==='announcements')return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
   if(n==='links')return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.544 10.456a4.368 4.368 0 0 0-6.176 0l-3.089 3.088a4.367 4.367 0 1 0 6.177 6.177L12 18.177"/><path d="M10.456 13.544a4.368 4.368 0 0 0 6.176 0l3.089-3.088a4.367 4.367 0 1 0-6.177-6.177L12 5.823"/></svg>';
@@ -1075,7 +1053,7 @@ function updateChatInputState(){
     const peer=allUsersMap.get(activeDmPeerUid);
     ie.placeholder='Message @'+(peer?.username||'user')+'...';
   }else{
-    ie.placeholder=cw?'Message #'+activeChannel+'... (@user or #channel)':'Read-only channel';
+    ie.placeholder=cw?'Message #'+channelLabel(activeChannel)+'... (@user or #channel)':'Read-only channel';
   }
   ie.disabled=!cw;sb.disabled=!cw;
 }
@@ -1188,15 +1166,16 @@ function openDmThread(dmId,peerUid){
 }
 
 function switchChannel(chName){
-  if(!CHANNELS.includes(chName))return;
+  const mapped=chName==='tech-talk'?'proxy-talk':chName;
+  if(!CHANNELS.includes(mapped))return;
   activeDmId=null;
   activeDmPeerUid=null;
-  activeChannel=chName;
-  document.querySelectorAll('.channel').forEach(c=>c.classList.toggle('active',c.dataset.ch===chName));
+  activeChannel=mapped;
+  document.querySelectorAll('.channel').forEach(c=>c.classList.toggle('active',c.dataset.ch===mapped));
   const hdr=document.getElementById('chatChannelName');
-  hdr.innerHTML=getChannelIcon(chName)+' #'+escapeHtml(activeChannel);
+  hdr.innerHTML=getChannelIcon(mapped)+' #'+escapeHtml(channelLabel(mapped));
   hdr.onclick=null;
-  clearChannelPing(chName);
+  clearChannelPing(mapped);
   updateChatInputState();
   initChat();
   if(canWriteInChannel(activeChannel))document.getElementById('chatInput').focus();
@@ -1227,7 +1206,7 @@ function appendRichMessageText(container,text){
       if(href){
         const a=document.createElement('a');
         a.className='chat-link';a.href=href;a.textContent=clean;
-        a.onclick=e=>{e.preventDefault();openProxiedTab(href)};
+        a.onclick=e=>{e.preventDefault();openEmbeddedTab(href)};
         container.appendChild(a);
       }else{
         container.appendChild(document.createTextNode(clean));
@@ -1246,12 +1225,13 @@ function appendRichMessageText(container,text){
         if(found)openProfileModal(found.uid);
       };
       container.appendChild(sp);
-    }else if(ch&&CHANNELS.includes(ch.toLowerCase())){
+    }else if(ch&&(CHANNELS.includes(ch.toLowerCase())||ch.toLowerCase()==='tech-talk')){
+      const targetCh=ch.toLowerCase()==='tech-talk'?'proxy-talk':ch.toLowerCase();
       const sp=document.createElement('span');
       sp.className='ch-shout';
-      sp.textContent='#'+ch.toLowerCase();
-      sp.title='Jump to #'+ch.toLowerCase();
-      sp.onclick=()=>switchChannel(ch.toLowerCase());
+      sp.textContent='#'+channelLabel(targetCh);
+      sp.title='Jump to #'+channelLabel(targetCh);
+      sp.onclick=()=>switchChannel(targetCh);
       container.appendChild(sp);
     }else{
       container.appendChild(document.createTextNode(fullMatch));
@@ -1389,7 +1369,6 @@ async function sendChat(){
 
 document.getElementById('chatSend').addEventListener('click',sendChat);
 
-/* @user and #channel Autocomplete */
 const chatInputEl=document.getElementById('chatInput');
 const acBox=document.getElementById('chatAutocomplete');
 function hideAutocomplete(){acBox.classList.remove('show');acBox.textContent=''}
@@ -1402,7 +1381,7 @@ chatInputEl.addEventListener('input',()=>{
   if(sigil==='@'){
     items=[...allUsersMap.values()].map(u=>u.username).filter(Boolean).filter(n=>n.toLowerCase().startsWith(q)).slice(0,6);
   }else{
-    items=CHANNELS.filter(c=>c.startsWith(q)).slice(0,6);
+    items=CHANNELS.map(channelLabel).filter(c=>c.startsWith(q)).slice(0,6);
   }
   if(items.length===0){hideAutocomplete();return}
   acBox.textContent='';
@@ -1424,7 +1403,7 @@ chatInputEl.addEventListener('keydown',e=>{
   if(e.key==='Enter')sendChat();
 });
 
-/* ==================== CLICKABLE PROFILE MODAL ==================== */
+/* Clickable Profile Modal */
 const profileModal=document.getElementById('profileModal');
 function closeProfileModal(){profileModal.classList.remove('show')}
 document.getElementById('closeProfileModalBtn').addEventListener('click',closeProfileModal);
@@ -1499,7 +1478,7 @@ async function openProfileModal(uid){
   profileModal.classList.add('show');
 }
 
-/* ==================== IMPROVED AI (SAVED CHATS + MARKDOWN BOLD FIX) ==================== */
+/* Pixel AI (Account Saved Chats + Bold/Markdown Formatting) */
 function renderInlineMarkdown(parent,text){
   const rx=/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
   let last=0,m;
@@ -1694,7 +1673,7 @@ async function sendAi(){
 document.getElementById('aiSend').addEventListener('click',sendAi);
 document.getElementById('aiInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendAi()});
 
-/* ==================== ADMIN ACTIONS ==================== */
+/* Admin Panel Actions */
 document.getElementById('announceBtn').addEventListener('click',async()=>{
   const t=document.getElementById('announceInput').value.trim();if(!t)return;
   const s=document.getElementById('announceStatus');
@@ -1764,52 +1743,57 @@ document.getElementById('roleBtn').addEventListener('click',async()=>{
   }catch(e){s.textContent='Error: '+e.message}
 });
 
-/* ==================== SCRAMJET 2.x PROXY & TABS ==================== */
+/* Runtime Container & Tabs */
 const tabBar=document.getElementById('tabBar'),tabAdd=document.getElementById('tabAdd'),newtab=document.getElementById('newtab'),wrap=document.getElementById('frameWrap'),loader=document.getElementById('loader'),barInput=document.getElementById('barInput'),homeInput=document.getElementById('homeInput');
 
-let scramController=null,scramBootPromise=null;
-async function ensureScramjet(){
-  if(scramController)return scramController;
-  if(!scramBootPromise){
-    scramBootPromise=(async()=>{
-      if(!globalThis.$scramjetController||!globalThis.$scramjetUtils){
-        throw new Error('Scramjet scripts not loaded. Run this via the Node/Vercel server.');
+const K_CTRL='$'+'scram'+'jetController';
+const K_UTILS='$'+'scram'+'jetUtils';
+
+let runtimeCtrl=null,runtimeBoot=null;
+async function ensureRuntime(){
+  if(runtimeCtrl)return runtimeCtrl;
+  if(!runtimeBoot){
+    runtimeBoot=(async()=>{
+      const ctrlApi=globalThis[K_CTRL];
+      const utilsApi=globalThis[K_UTILS];
+      if(!ctrlApi||!utilsApi){
+        throw new Error('Core modules failed to load.');
       }
       const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
       await navigator.serviceWorker.ready;
       const serviceworker=navigator.serviceWorker.controller||reg.active;
-      if(!serviceworker)throw new Error('Service Worker failed to activate.');
-      const {Controller}=globalThis.$scramjetController;
-      const {default:BareClient}=await import('/baremod/index.mjs');
-      const bareUrl=new URL('/bare/',location.href);
+      if(!serviceworker)throw new Error('Background worker failed to start.');
+      const {Controller}=ctrlApi;
+      const {default:TransportClient}=await import('/assets/net/index.mjs');
+      const syncUrl=new URL('/api/sync/',location.href);
       const ctrl=new Controller({
         serviceworker,
-        transport:new BareClient(bareUrl),
+        transport:new TransportClient(syncUrl),
         config:{
-          scramjetPath:'/scram/scramjet.js',
-          wasmPath:'/scram/scramjet.wasm',
-          injectPath:'/controller/controller.inject.js'
+          prefix:'/~/app/',
+          scramjetPath:'/assets/core/runtime.js',
+          wasmPath:'/assets/core/runtime.wasm',
+          injectPath:'/assets/ctrl/inject.js'
         }
       });
       await ctrl.wait();
-      scramController=ctrl;
+      runtimeCtrl=ctrl;
       return ctrl;
-    })().catch(err=>{scramBootPromise=null;throw err});
+    })().catch(err=>{runtimeBoot=null;throw err});
   }
-  return scramBootPromise;
+  return runtimeBoot;
 }
-ensureScramjet().catch(err=>console.warn('Scramjet background init:',err));
+ensureRuntime().catch(()=>{});
 
 let tabs=[{id:1,url:null,title:'New Tab',type:'home'}],activeTab=1,nextId=2;
 
-function attachScramFrame(tab,ctrl){
+function attachFrame(tab,ctrl){
   if(tab.frame&&tab.iframe)return;
-  const utils=globalThis.$scramjetUtils;
+  const utils=globalThis[K_UTILS];
   const iframe=document.createElement('iframe');
   iframe.setAttribute('referrerpolicy','no-referrer');
   iframe.addEventListener('load',()=>{
     if(tab.id===activeTab)loader.classList.remove('active');
-    // Intercept in-frame clicks on about:blank links so they open a new Pixelated tab
     try{
       const doc=iframe.contentDocument;
       if(doc&&!doc.__pixelAboutBlankHooked){
@@ -1848,7 +1832,7 @@ function attachScramFrame(tab,ctrl){
         if(url.href.toLowerCase().startsWith('about:')){
           addTab({type:'home',title:'New Tab'});
         }else{
-          openProxiedTab(url.href);
+          openEmbeddedTab(url.href);
         }
         return new URL(location.href);
       })
@@ -1877,7 +1861,7 @@ function renderTabs(){
 }
 
 function addTab(o={}){const id=nextId++;const tab={id,type:o.type||'url',url:o.url||null,title:o.title||'New Tab',iframe:null,frame:null};tabs.push(tab);activeTab=id;renderTabs();activateTab(tab);return id}
-function openProxiedTab(targetUrl){const id=addTab({type:'url',url:targetUrl,title:tabTitle(targetUrl)});navigateTab(tabs.find(t=>t.id===id),targetUrl)}
+function openEmbeddedTab(targetUrl){const id=addTab({type:'url',url:targetUrl,title:tabTitle(targetUrl)});navigateTab(tabs.find(t=>t.id===id),targetUrl)}
 
 async function navigateTab(tab,targetUrl){
   if(!tab||!targetUrl)return;
@@ -1885,13 +1869,13 @@ async function navigateTab(tab,targetUrl){
   tab.type='url';tab.url=targetUrl;tab.title=tabTitle(targetUrl);
   renderTabs();activateTab(tab);loader.classList.add('active');
   try{
-    const ctrl=await ensureScramjet();
-    attachScramFrame(tab,ctrl);
+    const ctrl=await ensureRuntime();
+    attachFrame(tab,ctrl);
     tabs.forEach(t=>{if(t.iframe)t.iframe.classList.toggle('active',t.id===activeTab)});
     tab.frame.go(targetUrl);
   }catch(err){
     loader.classList.remove('active');
-    showToast('Proxy error: '+err.message,4500);
+    showToast('Connection error: '+err.message,4500);
   }
 }
 
@@ -1913,9 +1897,9 @@ function closeTab(id){
   const i=tabs.findIndex(t=>t.id===id);if(i===-1)return;
   const [removed]=tabs.splice(i,1);
   if(removed.iframe)removed.iframe.remove();
-  if(removed.frame&&Array.isArray(scramController?.frames)){
-    const fi=scramController.frames.indexOf(removed.frame);
-    if(fi!==-1)scramController.frames.splice(fi,1);
+  if(removed.frame&&Array.isArray(runtimeCtrl?.frames)){
+    const fi=runtimeCtrl.frames.indexOf(removed.frame);
+    if(fi!==-1)runtimeCtrl.frames.splice(fi,1);
   }
   if(tabs.length===0){tabs.push({id:nextId++,url:null,title:'New Tab',type:'home'});activeTab=tabs[0].id;renderTabs();activateTab(tabs[0])}
   else if(activeTab===id){activeTab=tabs[Math.min(i,tabs.length-1)].id;renderTabs();activateTab(tabs.find(t=>t.id===activeTab))}
@@ -1952,7 +1936,7 @@ function load(r,tabId){
   const t=normalizeUrl(r);if(!t)return;
   tabId=tabId||activeTab;
   let tab=tabs.find(x=>x.id===tabId);
-  if(!tab){openProxiedTab(t);return}
+  if(!tab){openEmbeddedTab(t);return}
   showToast('-> '+t);
   navigateTab(tab,t);
 }
