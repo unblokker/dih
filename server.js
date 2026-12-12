@@ -1,115 +1,197 @@
 import http from "node:http";
+import https from "node:https";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import express from "express";
-import { scramjetPath as coreDir } from "@mercuryworkshop/scramjet/path";
+import { scramjetPath } from "@mercuryworkshop/scramjet/path";
 import { createBareServer } from "@tomphttp/bare-server-node";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
-const dirOf = (specifier) => path.dirname(require.resolve(specifier));
 
-const ctrlDir = dirOf("@mercuryworkshop/scramjet-controller");
-const utilsDir = dirOf("@mercuryworkshop/scramjet-utils");
-const netDir = dirOf("@mercuryworkshop/bare-transport");
+const dirOf = (pkg) => {
+  try {
+    return path.dirname(require.resolve(pkg));
+  } catch {
+    return path.join(__dirname, "node_modules", ...pkg.split("/"));
+  }
+};
 
-const relayServer = createBareServer("/api/relay/");
+// Fix: prevent "Too many keep-alive connections from this IP address"
+// 1) Disable persistent keep-alive socket pooling to upstream targets so serverless/NAT IPs don't hoard sockets
+// 2) Raise Bare's connectionLimiter (defaults to 10/IP, which breaks on multi-asset pages)
+const httpAgent = new http.Agent({ keepAlive: false, maxSockets: 32 });
+const httpsAgent = new https.Agent({ keepAlive: false, maxSockets: 32 });
+
+const bareServer = createBareServer("/bare/", {
+  httpAgent,
+  httpsAgent,
+  connectionLimiter: {
+    maxConnectionsPerIP: 5000,
+    windowDuration: 60,
+    blockDuration: 1,
+  },
+});
+
 const app = express();
-const PORT = Number(process.env.PORT || 8080);
+app.disable("x-powered-by");
 
-app.use((_req, res, next) => {
-  res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+// Security headers for app routes
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
   next();
 });
 
-// Neutral public asset routes
-app.get("/assets/core.js", (_req, res) => res.sendFile(path.join(coreDir, "scramjet.js")));
-app.get("/assets/core.wasm", (_req, res) => res.sendFile(path.join(coreDir, "scramjet.wasm")));
-app.get("/assets/api.js", (_req, res) => res.sendFile(path.join(ctrlDir, "controller.api.js")));
-app.get("/assets/sw-core.js", (_req, res) => res.sendFile(path.join(ctrlDir, "controller.sw.js")));
-app.get("/assets/boot.js", (_req, res) => res.sendFile(path.join(ctrlDir, "controller.inject.js")));
-app.get("/assets/plugins.js", (_req, res) => res.sendFile(path.join(utilsDir, "scramjet-utils.js")));
-app.use("/assets/net/", express.static(netDir));
-
-// Server-side AI proxy routes (reads Render Environment Variables)
-app.post("/api/ai/gemini", express.json({ limit: "1mb" }), async (req, res) => {
-  const keys = (process.env.GEMINI_API_KEY || "").split(",").map((k) => k.trim()).filter(Boolean);
-  if (!keys.length) return res.status(500).json({ error: { message: "GEMINI_API_KEY not set on server" } });
-
-  const { model, messages } = req.body || {};
-  if (!model || !Array.isArray(messages)) return res.status(400).json({ error: { message: "Invalid request" } });
-
-  let lastStatus = 500;
-  let lastData = { error: { message: "Upstream request failed" } };
-
-  for (const key of keys) {
-    const upstream = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          contents: messages.map((m) => ({
-            role: m.role === "assistant" ? "model" : "user",
-            parts: [{ text: String(m.text ?? "") }],
-          })),
-          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
-        }),
-      }
-    );
-
-    if (upstream.ok) return res.json(await upstream.json());
-
-    lastStatus = upstream.status;
-    lastData = await upstream.json().catch(() => ({ error: { message: `HTTP ${upstream.status}` } }));
-    if (![429, 403].includes(upstream.status)) break;
-  }
-
-  res.status(lastStatus).json(lastData);
+// Always serve fresh service worker & main shell
+app.get("/sw.js", (_req, res) => {
+  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  res.setHeader("Service-Worker-Allowed", "/");
+  res.sendFile(path.join(__dirname, "public", "sw.js"));
 });
 
-app.post("/api/ai/claude", express.json({ limit: "1mb" }), async (req, res) => {
-  const keys = (process.env.CLAUDE_API_KEY || "").split(",").map((k) => k.trim()).filter(Boolean);
-  if (!keys.length) return res.status(500).json({ error: { message: "CLAUDE_API_KEY not set on server" } });
+app.get(["/", "/index.html"], (_req, res) => {
+  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
 
-  const { model, messages } = req.body || {};
-  if (!model || !Array.isArray(messages)) return res.status(400).json({ error: { message: "Invalid request" } });
+// Scramjet runtime mounts
+app.use("/scram/", express.static(scramjetPath));
+app.use("/controller/", express.static(dirOf("@mercuryworkshop/scramjet-controller")));
+app.use("/utils/", express.static(dirOf("@mercuryworkshop/scramjet-utils")));
+app.use("/baremod/", express.static(dirOf("@mercuryworkshop/bare-transport")));
 
-  let lastStatus = 500;
-  let lastData = { error: { message: "Upstream request failed" } };
+// Server-side AI proxy (keeps API keys secret & verifies Firebase user token)
+const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8";
+const tokenCache = new Map();
+const aiRateLimit = new Map();
 
-  for (const key of keys) {
-    const upstream = await fetch("https://api.anthropic.com/v1/messages", {
+const ALLOWED_GEMINI_MODELS = new Set(["gemini-3.5-flash-lite", "gemini-3.8-flash"]);
+const ALLOWED_CLAUDE_MODELS = new Set(["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"]);
+
+async function verifyFirebaseToken(idToken) {
+  if (!idToken || typeof idToken !== "string" || idToken.length > 4096) return null;
+  const cached = tokenCache.get(idToken);
+  if (cached && cached.exp > Date.now()) return cached.user;
+
+  const r = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(FIREBASE_WEB_API_KEY)}`,
+    {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": key,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model,
-        max_tokens: 2048,
-        messages: messages.map((m) => ({ role: m.role, content: String(m.text ?? "") })),
-      }),
-    });
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken }),
+    }
+  );
+  if (!r.ok) return null;
+  const data = await r.json().catch(() => null);
+  const user = data?.users?.[0];
+  if (!user || user.disabled) return null;
+  tokenCache.set(idToken, { user, exp: Date.now() + 60_000 });
+  if (tokenCache.size > 500) tokenCache.clear();
+  return user;
+}
 
-    if (upstream.ok) return res.json(await upstream.json());
+function checkAiRateLimit(uid) {
+  const now = Date.now();
+  const list = (aiRateLimit.get(uid) || []).filter((t) => now - t < 60_000);
+  if (list.length >= 20) return false;
+  list.push(now);
+  aiRateLimit.set(uid, list);
+  return true;
+}
 
-    lastStatus = upstream.status;
-    lastData = await upstream.json().catch(() => ({ error: { message: `HTTP ${upstream.status}` } }));
-    if (![429, 403].includes(upstream.status)) break;
+app.post("/api/ai", express.json({ limit: "512kb" }), async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization || "";
+    const idToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    const user = await verifyFirebaseToken(idToken);
+    if (!user) return res.status(401).json({ error: "Sign in required" });
+    if (!checkAiRateLimit(user.localId)) return res.status(429).json({ error: "Rate limit exceeded. Wait a moment." });
+
+    const { model, messages } = req.body || {};
+    if (!Array.isArray(messages) || messages.length === 0 || messages.length > 60) {
+      return res.status(400).json({ error: "Invalid message history" });
+    }
+
+    const cleanMessages = messages
+      .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string" && m.text.trim())
+      .map((m) => ({ role: m.role, text: m.text.slice(0, 12000) }));
+
+    if (cleanMessages.length === 0) return res.status(400).json({ error: "Empty prompt" });
+
+    if (ALLOWED_CLAUDE_MODELS.has(model)) {
+      const keys = (process.env.CLAUDE_API_KEY || "").split(",").map((k) => k.trim()).filter(Boolean);
+      if (keys.length === 0) return res.status(500).json({ error: "CLAUDE_API_KEY is not configured on the server" });
+
+      let lastErr = "Claude request failed";
+      for (const key of keys) {
+        const r = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": key,
+            "anthropic-version": "2023-06-01",
+          },
+          body: JSON.stringify({
+            model,
+            max_tokens: 2048,
+            messages: cleanMessages.map((m) => ({ role: m.role, content: m.text })),
+          }),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (r.ok) return res.json({ text: data.content?.[0]?.text || "(no response)" });
+        lastErr = data.error?.message || `HTTP ${r.status}`;
+        if (![429, 403].includes(r.status)) break;
+      }
+      return res.status(502).json({ error: lastErr });
+    }
+
+    if (ALLOWED_GEMINI_MODELS.has(model)) {
+      const keys = (process.env.GEMINI_API_KEY || "").split(",").map((k) => k.trim()).filter(Boolean);
+      if (keys.length === 0) return res.status(500).json({ error: "GEMINI_API_KEY is not configured on the server" });
+
+      let lastErr = "Gemini request failed";
+      for (const key of keys) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+        const r = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": key,
+          },
+          body: JSON.stringify({
+            contents: cleanMessages.map((m) => ({
+              role: m.role === "assistant" ? "model" : "user",
+              parts: [{ text: m.text }],
+            })),
+            generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
+          }),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (r.ok) return res.json({ text: data.candidates?.[0]?.content?.parts?.[0]?.text || "(no response)" });
+        lastErr = data.error?.message || `HTTP ${r.status}`;
+        if (![429, 403].includes(r.status)) break;
+      }
+      return res.status(502).json({ error: lastErr });
+    }
+
+    return res.status(400).json({ error: "Unsupported AI model" });
+  } catch (err) {
+    return res.status(500).json({ error: err?.message || "Server AI error" });
   }
-
-  res.status(lastStatus).json(lastData);
 });
 
-// Frontend
 app.use(express.static(path.join(__dirname, "public")));
 
 const handleRequest = (req, res) => {
-  if (relayServer.shouldRoute(req)) {
-    relayServer.routeRequest(req, res);
+  if (bareServer.shouldRoute(req)) {
+    if (process.env.VERCEL) {
+      res.setHeader("Connection", "close");
+    }
+    bareServer.routeRequest(req, res);
     return;
   }
   app(req, res);
@@ -118,16 +200,16 @@ const handleRequest = (req, res) => {
 export default handleRequest;
 
 if (!process.env.VERCEL) {
+  const port = Number(process.env.PORT) || 3000;
   const server = http.createServer(handleRequest);
   server.on("upgrade", (req, socket, head) => {
-    if (relayServer.shouldRoute(req)) {
-      relayServer.routeUpgrade(req, socket, head);
-      return;
+    if (bareServer.shouldRoute(req)) {
+      bareServer.routeUpgrade(req, socket, head);
+    } else {
+      socket.end();
     }
-    socket.end();
   });
-
-  server.listen(PORT, () => {
-    console.log(`Pixelated listening at http://localhost:${PORT}`);
+  server.listen(port, () => {
+    console.log(`Pixelated listening on http://localhost:${port}`);
   });
 }
