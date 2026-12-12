@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import http from "node:http";
 import https from "node:https";
 import path from "node:path";
@@ -10,17 +11,28 @@ import { createBareServer } from "@tomphttp/bare-server-node";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 
-const dirOf = (pkg) => {
+function resolvePkgDir(pkg, probeFile) {
+  const candidates = [];
   try {
-    return path.dirname(require.resolve(pkg));
-  } catch {
-    return path.join(__dirname, "node_modules", ...pkg.split("/"));
+    candidates.push(path.dirname(require.resolve(pkg)));
+  } catch {}
+  const parts = pkg.split("/");
+  for (const base of [process.cwd(), __dirname, "/var/task"]) {
+    candidates.push(path.join(base, "node_modules", ...parts, "dist"));
+    candidates.push(path.join(base, "node_modules", ...parts));
   }
-};
+  for (const dir of candidates) {
+    if (fs.existsSync(path.join(dir, probeFile))) return dir;
+  }
+  return candidates[0];
+}
 
-const ctrlDir = dirOf("@mercuryworkshop/scramjet-controller");
-const utilsDir = dirOf("@mercuryworkshop/scramjet-utils");
-const netDir = dirOf("@mercuryworkshop/bare-transport");
+const coreDir = fs.existsSync(path.join(scramjetPath, "scramjet.js"))
+  ? scramjetPath
+  : resolvePkgDir("@mercuryworkshop/scramjet", "scramjet.js");
+const ctrlDir = resolvePkgDir("@mercuryworkshop/scramjet-controller", "controller.sw.js");
+const utilsDir = resolvePkgDir("@mercuryworkshop/scramjet-utils", "scramjet-utils.js");
+const netDir = resolvePkgDir("@mercuryworkshop/bare-transport", "index.mjs");
 
 // Prevent "Too many keep-alive connections from this IP address"
 const httpAgent = new http.Agent({ keepAlive: false, maxSockets: 32 });
@@ -49,6 +61,7 @@ app.use((req, res, next) => {
 app.get("/sw.js", (_req, res) => {
   res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
   res.setHeader("Service-Worker-Allowed", "/");
+  res.type("application/javascript");
   res.sendFile(path.join(__dirname, "public", "sw.js"));
 });
 
@@ -57,25 +70,31 @@ app.get(["/", "/index.html"], (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-// Neutral asset mounts so filter keyword scanners don't match folder/file names
+// Neutral asset mounts
 app.get("/assets/core/runtime.js", (_req, res) => {
-  res.sendFile(path.join(scramjetPath, "scramjet.js"));
+  res.type("application/javascript");
+  res.sendFile(path.join(coreDir, "scramjet.js"));
 });
 app.get("/assets/core/runtime.wasm", (_req, res) => {
   res.type("application/wasm");
-  res.sendFile(path.join(scramjetPath, "scramjet.wasm"));
+  res.sendFile(path.join(coreDir, "scramjet.wasm"));
 });
 app.get("/assets/ctrl/api.js", (_req, res) => {
+  res.type("application/javascript");
   res.sendFile(path.join(ctrlDir, "controller.api.js"));
 });
 app.get("/assets/ctrl/sw.js", (_req, res) => {
+  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  res.type("application/javascript");
   res.sendFile(path.join(ctrlDir, "controller.sw.js"));
 });
 app.get("/assets/ctrl/inject.js", (_req, res) => {
+  res.type("application/javascript");
   res.sendFile(path.join(ctrlDir, "controller.inject.js"));
 });
 app.use("/assets/ctrl/", express.static(ctrlDir));
 app.get("/assets/lib/utils.js", (_req, res) => {
+  res.type("application/javascript");
   res.sendFile(path.join(utilsDir, "scramjet-utils.js"));
 });
 app.use("/assets/net/", express.static(netDir));
