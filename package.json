@@ -2,8 +2,8 @@
   "name": "pixelated-proxy",
   "version": "1.0.0",
   "type": "module",
-  "scripts": {
-    "start": "node server.js"
+"scripts": {
+    "start": "node --max-http-header-size=131072 server.js"
   },
   "dependencies": {
     "@mercuryworkshop/bare-transport": "^1.0.0",
