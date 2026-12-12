@@ -1,4 +1,4 @@
-importScripts("/controller/controller.sw.js");
+importScripts("/assets/sw-core.js");
 
 self.addEventListener("install", () => {
   self.skipWaiting();
