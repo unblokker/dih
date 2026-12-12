@@ -32,30 +32,64 @@ app.get("/assets/boot.js", (_req, res) => res.sendFile(path.join(ctrlDir, "contr
 app.get("/assets/plugins.js", (_req, res) => res.sendFile(path.join(utilsDir, "scramjet-utils.js")));
 app.use("/assets/net/", express.static(netDir));
 
-// Frontend
-app.use(express.static(path.join(__dirname, "public")));
+// Server-side AI proxy routes (reads Render Environment Variables)
+app.post("/api/ai/gemini", express.json({ limit: "1mb" }), async (req, res) => {
+  const keys = (process.env.GEMINI_API_KEY || "").split(",").map((k) => k.trim()).filter(Boolean);
+  if (!keys.length) return res.status(500).json({ error: { message: "GEMINI_API_KEY not set on server" } });
 
-const handleRequest = (req, res) => {
-  if (relayServer.shouldRoute(req)) {
-    relayServer.routeRequest(req, res);
-    return;
+  const { model, messages } = req.body || {};
+  if (!model || !Array.isArray(messages)) return res.status(400).json({ error: { message: "Invalid request" } });
+
+  let lastStatus = 500;
+  let lastData = { error: { message: "Upstream request failed" } };
+
+  for (const key of keys) {
+    const upstream = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          contents: messages.map((m) => ({
+            role: m.role === "assistant" ? "model" : "user",
+            parts: [{ text: String(m.text ?? "") }],
+          })),
+          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
+        }),
+      }
+    );
+
+    if (upstream.ok) return res.json(await upstream.json());
+
+    lastStatus = upstream.status;
+    lastData = await upstream.json().catch(() => ({ error: { message: `HTTP ${upstream.status}` } }));
+    if (![429, 403].includes(upstream.status)) break;
   }
-  app(req, res);
-};
 
-export default handleRequest;
+  res.status(lastStatus).json(lastData);
+});
 
-if (!process.env.VERCEL) {
-  const server = http.createServer(handleRequest);
-  server.on("upgrade", (req, socket, head) => {
-    if (relayServer.shouldRoute(req)) {
-      relayServer.routeUpgrade(req, socket, head);
-      return;
-    }
-    socket.end();
-  });
+app.post("/api/ai/claude", express.json({ limit: "1mb" }), async (req, res) => {
+  const keys = (process.env.CLAUDE_API_KEY || "").split(",").map((k) => k.trim()).filter(Boolean);
+  if (!keys.length) return res.status(500).json({ error: { message: "CLAUDE_API_KEY not set on server" } });
 
-  server.listen(PORT, () => {
-    console.log(`Pixelated listening at http://localhost:${PORT}`);
-  });
-}
+  const { model, messages } = req.body || {};
+  if (!model || !Array.isArray(messages)) return res.status(400).json({ error: { message: "Invalid request" } });
+
+  let lastStatus = 500;
+  let lastData = { error: { message: "Upstream request failed" } };
+
+  for (const key of keys) {
+    const upstream = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 2048,
+        messages: messages.map((m) => ({ role: m.role, content: String(m.text ?? "") })),
+      }),
+    });
