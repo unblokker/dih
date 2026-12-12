@@ -304,8 +304,6 @@ import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthS
 import{getFirestore,collection,doc,addDoc,getDoc,onSnapshot,query,orderBy,serverTimestamp,limit as fbLimit,setDoc,updateDoc,deleteDoc,getDocs}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8",authDomain:"accountgame-af382.firebaseapp.com",projectId:"accountgame-af382",storageBucket:"accountgame-af382.firebasestorage.app",messagingSenderId:"1082208328031",appId:"1:1082208328031:web:fdf8e550933a83eab07eea",measurementId:"G-CN8REWHRN0"};
-const GEMINI_KEYS="__GEMINI_API_KEY__".split(',').map(k=>k.trim()).filter(k=>k&&k!=="__"+"GEMINI_API_KEY__");
-const CLAUDE_KEYS="__CLAUDE_API_KEY__".split(',').map(k=>k.trim()).filter(k=>k&&k!=="__"+"CLAUDE_API_KEY__");
 
 const taglines=['say pixelated is my glorius king in chat','pixel ai is tuff'];
 const taglineIdx=(parseInt(localStorage.getItem('pixel_tagline_idx')||'-1',10)+1)%taglines.length;
@@ -566,56 +564,25 @@ function openAI(){if(!currentUser){showAuth('Pixel AI');return}const ex=tabs.fin
 function addAiMessage(role,text){const c=document.getElementById('aiMessages'),el=document.createElement('div');el.className='ai-msg '+role;el.innerHTML='<div class="ai-sender">'+(role==='user'?'YOU':'PIXEL')+'</div>'+escapeHtml(text);c.appendChild(el);c.scrollTop=c.scrollHeight;return el}
 
 async function callGemini(model,messages){
-  const keys=GEMINI_KEYS.length?GEMINI_KEYS:[''];
-  let lastErr;
-  for(const key of keys){
-    const endpoint=`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-    const r=await fetch(endpoint,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','x-goog-api-key':key},
-      body:JSON.stringify({
-        contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.text}]})),
-        generationConfig:{temperature:0.7,maxOutputTokens:2048}
-      })
-    });
-    if(r.ok){
-      const data=await r.json();
-      return data.candidates?.[0]?.content?.parts?.[0]?.text||'(no response)';
-    }
-    const ed=await r.json().catch(()=>({}));
-    lastErr=new Error(ed.error?.message||`HTTP ${r.status}`);
-    if(![429,403].includes(r.status))throw lastErr;
-  }
-  throw lastErr;
+  const r=await fetch('/api/ai/gemini',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model,messages})
+  });
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error?.message||`HTTP ${r.status}`);
+  return data.candidates?.[0]?.content?.parts?.[0]?.text||'(no response)';
 }
 
 async function callClaude(model,messages){
-  const keys=CLAUDE_KEYS.length?CLAUDE_KEYS:[''];
-  let lastErr;
-  for(const key of keys){
-    const r=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{
-        'Content-Type':'application/json',
-        'x-api-key':key,
-        'anthropic-version':'2023-06-01',
-        'anthropic-dangerous-direct-browser-access':'true'
-      },
-      body:JSON.stringify({
-        model,
-        max_tokens:2048,
-        messages:messages.map(m=>({role:m.role,content:m.text}))
-      })
-    });
-    if(r.ok){
-      const data=await r.json();
-      return data.content?.[0]?.text||'(no response)';
-    }
-    const ed=await r.json().catch(()=>({}));
-    lastErr=new Error(ed.error?.message||`HTTP ${r.status}`);
-    if(![429,403].includes(r.status))throw lastErr;
-  }
-  throw lastErr;
+  const r=await fetch('/api/ai/claude',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model,messages})
+  });
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error?.message||`HTTP ${r.status}`);
+  return data.content?.[0]?.text||'(no response)';
 }
 
 async function sendAi(){
