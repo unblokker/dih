@@ -1,4 +1,3 @@
-importScripts("/assets/core/runtime.js");
 importScripts("/assets/ctrl/sw.js");
 
 const CTRL_KEY = "$" + "scram" + "jetController";
@@ -12,20 +11,15 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  event.respondWith(
-    (async () => {
-      try {
-        const controller = globalThis[CTRL_KEY];
-        if (controller && controller.shouldRoute(event)) {
-          return await controller.route(event);
-        }
-        return await fetch(event.request);
-      } catch (err) {
+  const controller = globalThis[CTRL_KEY];
+  if (controller && controller.shouldRoute(event)) {
+    event.respondWith(
+      Promise.resolve(controller.route(event)).catch((err) => {
         return new Response("Worker Error: " + (err?.message || err), {
           status: 500,
           headers: { "Content-Type": "text/plain" },
         });
-      }
-    })()
-  );
+      })
+    );
+  }
 });
