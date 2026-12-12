@@ -1,8 +1,8 @@
 {
-  "name": "pixelated-proxy",
+  "name": "pixelated-app",
   "version": "1.0.0",
   "type": "module",
-"scripts": {
+  "scripts": {
     "start": "node --max-http-header-size=131072 server.js"
   },
   "dependencies": {
