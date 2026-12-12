@@ -93,3 +93,41 @@ app.post("/api/ai/claude", express.json({ limit: "1mb" }), async (req, res) => {
         messages: messages.map((m) => ({ role: m.role, content: String(m.text ?? "") })),
       }),
     });
+
+    if (upstream.ok) return res.json(await upstream.json());
+
+    lastStatus = upstream.status;
+    lastData = await upstream.json().catch(() => ({ error: { message: `HTTP ${upstream.status}` } }));
+    if (![429, 403].includes(upstream.status)) break;
+  }
+
+  res.status(lastStatus).json(lastData);
+});
+
+// Frontend
+app.use(express.static(path.join(__dirname, "public")));
+
+const handleRequest = (req, res) => {
+  if (relayServer.shouldRoute(req)) {
+    relayServer.routeRequest(req, res);
+    return;
+  }
+  app(req, res);
+};
+
+export default handleRequest;
+
+if (!process.env.VERCEL) {
+  const server = http.createServer(handleRequest);
+  server.on("upgrade", (req, socket, head) => {
+    if (relayServer.shouldRoute(req)) {
+      relayServer.routeUpgrade(req, socket, head);
+      return;
+    }
+    socket.end();
+  });
+
+  server.listen(PORT, () => {
+    console.log(`Pixelated listening at http://localhost:${PORT}`);
+  });
+}
