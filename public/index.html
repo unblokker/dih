@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
 <title>Pixelated</title>
-<script src="/scram/scramjet.js"></script>
-<script src="/controller/controller.api.js"></script>
-<script src="/utils/scramjet-utils.js"></script>
+<script src="/assets/core.js"></script>
+<script src="/assets/api.js"></script>
+<script src="/assets/plugins.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden}
@@ -346,18 +346,18 @@ document.getElementById('authEmail').addEventListener('keydown',e=>{if(e.key==='
 
 onAuthStateChanged(auth,async user=>{currentUser=user;if(user){const bs=await getDoc(doc(db,'bans',user.uid));if(bs.exists()){showToast('You are banned.');signOut(auth);return}const us=await getDoc(doc(db,'users',user.uid));if(us.exists()){currentUserRole=us.data().role||'user';currentUserUsername=us.data().username||'User';currentUserAvatar=us.data().avatar||''}updateProfile();document.getElementById('adminTile').classList.toggle('hidden',!['admin','owner'].includes(currentUserRole));document.getElementById('adminRoleSection').style.display=currentUserRole==='owner'?'block':'none';const act=pendingAction;hideAuth();initAnnouncements();if(act==='chat')openChat();else if(act==='ai')openAI();else if(act==='admin')openAdmin()}else{if(announceUnsub){announceUnsub();announceUnsub=null}if(chatUnsub){chatUnsub();chatUnsub=null}document.getElementById('chatPanel').classList.remove('active');document.getElementById('aiPanel').classList.remove('active');document.getElementById('adminPanel').classList.remove('active');newtab.classList.remove('hidden');currentUserUsername='';currentUserRole='user';currentUserAvatar='';updateProfile();tabs=tabs.filter(t=>!['chat','ai','admin'].includes(t.type));if(tabs.length===0)tabs.push({id:nextId++,url:null,title:'New Tab',type:'home'});activeTab=tabs[0].id;renderTabs()}});
 
-/* ==================== SCRAMJET 2.x PROXY ENGINE ==================== */
+/* ==================== NETWORK ENGINE ==================== */
 const tabBar=document.getElementById('tabBar'),tabAdd=document.getElementById('tabAdd'),newtab=document.getElementById('newtab'),wrap=document.getElementById('frameWrap'),loader=document.getElementById('loader'),toast=document.getElementById('toast'),barInput=document.getElementById('barInput'),homeInput=document.getElementById('homeInput'),clockEl=document.getElementById('clock'),dateEl=document.getElementById('dateStr');
 
-let scramController=null;
-let scramBootPromise=null;
+let frameController=null;
+let engineBootPromise=null;
 
-async function ensureScramjet(){
-  if(scramController)return scramController;
-  if(!scramBootPromise){
-    scramBootPromise=(async()=>{
+async function ensureEngine(){
+  if(frameController)return frameController;
+  if(!engineBootPromise){
+    engineBootPromise=(async()=>{
       if(!globalThis.$scramjetController||!globalThis.$scramjetUtils){
-        throw new Error('Scramjet scripts not loaded. Run this via the Node/Vercel server.');
+        throw new Error('Engine scripts failed to load. Start via the Node server.');
       }
       const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
       await navigator.serviceWorker.ready;
@@ -367,34 +367,36 @@ async function ensureScramjet(){
       }
 
       const {Controller}=globalThis.$scramjetController;
-      const {default:BareClient}=await import('/baremod/index.mjs');
-      const bareUrl=new URL('/bare/',location.href);
+      const {default:RelayClient}=await import('/assets/net/index.mjs');
+      const relayUrl=new URL('/api/relay/',location.href);
 
       const ctrl=new Controller({
         serviceworker,
-        transport:new BareClient(bareUrl),
+        transport:new RelayClient(relayUrl),
         config:{
-          scramjetPath:'/scram/scramjet.js',
-          wasmPath:'/scram/scramjet.wasm',
-          injectPath:'/controller/controller.inject.js'
+          prefix:'/~/app/',
+          scramjetPath:'/assets/core.js',
+          wasmPath:'/assets/core.wasm',
+          injectPath:'/assets/boot.js',
+          virtualWasmPath:'core.wasm.js'
         }
       });
       await ctrl.wait();
-      scramController=ctrl;
+      frameController=ctrl;
       return ctrl;
     })().catch(err=>{
-      scramBootPromise=null;
+      engineBootPromise=null;
       throw err;
     });
   }
-  return scramBootPromise;
+  return engineBootPromise;
 }
 
-ensureScramjet().catch(err=>console.warn('Scramjet background init:',err));
+ensureEngine().catch(err=>console.warn('Engine background init:',err));
 
 let tabs=[{id:1,url:null,title:'New Tab',type:'home'}],activeTab=1,nextId=2;
 
-function attachScramFrame(tab,ctrl){
+function attachTabFrame(tab,ctrl){
   if(tab.frame&&tab.iframe)return;
   const utils=globalThis.$scramjetUtils;
   const iframe=document.createElement('iframe');
@@ -417,7 +419,7 @@ function attachScramFrame(tab,ctrl){
         renderTabs();
       }),
       new utils.CatchEscapedLinksPlugin(url=>{
-        openProxiedTab(url.href);
+        openSiteTab(url.href);
         return new URL(location.href);
       })
     ]
@@ -428,7 +430,7 @@ function renderTabs(){tabBar.querySelectorAll('.tab').forEach(t=>t.remove());tab
 
 function addTab(o={}){const id=nextId++;const tab={id,type:o.type||'url',url:o.url||null,title:o.title||'New Tab',iframe:null,frame:null};tabs.push(tab);activeTab=id;renderTabs();activateTab(tab);return id}
 
-function openProxiedTab(targetUrl){
+function openSiteTab(targetUrl){
   const id=addTab({type:'url',url:targetUrl,title:tabTitle(targetUrl)});
   navigateTab(tabs.find(t=>t.id===id),targetUrl);
 }
@@ -442,14 +444,14 @@ async function navigateTab(tab,targetUrl){
   activateTab(tab);
   loader.classList.add('active');
   try{
-    const ctrl=await ensureScramjet();
-    attachScramFrame(tab,ctrl);
+    const ctrl=await ensureEngine();
+    attachTabFrame(tab,ctrl);
     tabs.forEach(t=>{if(t.iframe)t.iframe.classList.toggle('active',t.id===activeTab)});
     tab.frame.go(targetUrl);
   }catch(err){
     loader.classList.remove('active');
-    console.error('Proxy error:',err);
-    showToast('Proxy error: '+err.message,4500);
+    console.error('Load error:',err);
+    showToast('Load error: '+err.message,4500);
   }
 }
 
@@ -493,9 +495,9 @@ function closeTab(id){
   if(i===-1)return;
   const [removed]=tabs.splice(i,1);
   if(removed.iframe)removed.iframe.remove();
-  if(removed.frame&&Array.isArray(scramController?.frames)){
-    const fi=scramController.frames.indexOf(removed.frame);
-    if(fi!==-1)scramController.frames.splice(fi,1);
+  if(removed.frame&&Array.isArray(frameController?.frames)){
+    const fi=frameController.frames.indexOf(removed.frame);
+    if(fi!==-1)frameController.frames.splice(fi,1);
   }
   if(tabs.length===0){
     tabs.push({id:nextId++,url:null,title:'New Tab',type:'home'});
@@ -662,7 +664,7 @@ function load(r,tabId){
   tabId=tabId||activeTab;
   let tab=tabs.find(x=>x.id===tabId);
   if(!tab){
-    openProxiedTab(t);
+    openSiteTab(t);
     return;
   }
   showToast('-> '+t);
