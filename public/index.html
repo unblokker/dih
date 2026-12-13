@@ -1910,9 +1910,58 @@ function createHistoryCompatPlugin(){
   return new HistoryCompatPlugin();
 }
 
+function createMediaCompatPlugin(){
+  const ManagedPlugin=globalThis[K_CTRL]?.ManagedPlugin;
+  if(!ManagedPlugin)return null;
+  const isBrokenCdnSrcset=val=>{
+    if(!val)return false;
+    const dec=(()=>{try{return decodeURIComponent(val)}catch{return val}})();
+    if(!dec.includes('cdn-cgi/image/'))return false;
+    return /(?:^|,)\s*(?:https?:\/\/[^\s,]*cdn-cgi\/image\/[^/\s,]+(?:,|$)|[^/\s,]*(?:width|height|quality|fit|f|dpr)=)/i.test(dec);
+  };
+  const cleanNode=node=>{
+    if(!node||node.nodeType!==1)return;
+    if((node.tagName==='IMG'||node.tagName==='SOURCE')&&isBrokenCdnSrcset(node.getAttribute('srcset'))){
+      node.removeAttribute('srcset');
+      if(node.tagName==='SOURCE')node.remove();
+    }
+    if(node.querySelectorAll){
+      node.querySelectorAll('source[srcset],img[srcset]').forEach(el=>{
+        if(isBrokenCdnSrcset(el.getAttribute('srcset'))){
+          el.removeAttribute('srcset');
+          if(el.tagName==='SOURCE')el.remove();
+        }
+      });
+    }
+  };
+  class MediaCompatPlugin extends ManagedPlugin{
+    constructor(){
+      super('media-compat');
+      this.dependencies=[];
+    }
+    install(frame){
+      this.tap(frame.hooks.init.post,context=>{
+        const doc=context.document;
+        if(!doc)return;
+        doc.addEventListener('DOMContentLoaded',()=>cleanNode(doc.documentElement));
+        const mo=new context.window.MutationObserver(muts=>{
+          for(const m of muts){
+            if(m.type==='attributes')cleanNode(m.target);
+            else m.addedNodes.forEach(cleanNode);
+          }
+        });
+        mo.observe(doc.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['srcset']});
+      });
+    }
+  }
+  return new MediaCompatPlugin();
+}
+
 let tabs=[{id:1,url:null,title:'New Tab',type:'home'}],activeTab=1,nextId=2;
 
 function attachFrame(tab,ctrl){
+  const mediaCompat=createMediaCompatPlugin();
+  if(mediaCompat)plugins.push(mediaCompat);
   if(tab.frame&&tab.iframe)return;
   const utils=globalThis[K_UTILS];
   const iframe=document.createElement('iframe');
