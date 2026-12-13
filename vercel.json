@@ -10,7 +10,8 @@
           "node_modules/@mercuryworkshop/scramjet/**",
           "node_modules/@mercuryworkshop/scramjet-controller/**",
           "node_modules/@mercuryworkshop/scramjet-utils/**",
-          "node_modules/@mercuryworkshop/bare-transport/**"
+          "node_modules/@mercuryworkshop/bare-transport/**",
+          "node_modules/@mercuryworkshop/libcurl-transport/**"
         ]
       }
     }
