@@ -1910,6 +1910,7 @@ function createHistoryCompatPlugin(){
   return new HistoryCompatPlugin();
 }
 
+// Fix broken /cdn-cgi/image/ srcset comma-splitting on Poki & Cloudflare-imaged sites
 function createMediaCompatPlugin(){
   const ManagedPlugin=globalThis[K_CTRL]?.ManagedPlugin;
   if(!ManagedPlugin)return null;
@@ -1960,8 +1961,6 @@ function createMediaCompatPlugin(){
 let tabs=[{id:1,url:null,title:'New Tab',type:'home'}],activeTab=1,nextId=2;
 
 function attachFrame(tab,ctrl){
-  const mediaCompat=createMediaCompatPlugin();
-  if(mediaCompat)plugins.push(mediaCompat);
   if(tab.frame&&tab.iframe)return;
   const utils=globalThis[K_UTILS];
   const iframe=document.createElement('iframe');
@@ -2011,6 +2010,8 @@ function attachFrame(tab,ctrl){
   ];
   const histCompat=createHistoryCompatPlugin();
   if(histCompat)plugins.push(histCompat);
+  const mediaCompat=createMediaCompatPlugin();
+  if(mediaCompat)plugins.push(mediaCompat);
   tab.frame=ctrl.createFrame(iframe,{plugins});
 }
 
