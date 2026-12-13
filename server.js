@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import express from "express";
 import { scramjetPath } from "@mercuryworkshop/scramjet/path";
 import { createBareServer } from "@tomphttp/bare-server-node";
+import { server as wispServer } from "@mercuryworkshop/wisp-js/server";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -33,10 +34,11 @@ const coreDir = fs.existsSync(path.join(scramjetPath, "scramjet.js"))
 const ctrlDir = resolvePkgDir("@mercuryworkshop/scramjet-controller", "controller.sw.js");
 const utilsDir = resolvePkgDir("@mercuryworkshop/scramjet-utils", "scramjet-utils.js");
 const netDir = resolvePkgDir("@mercuryworkshop/bare-transport", "index.mjs");
+const curlDir = resolvePkgDir("@mercuryworkshop/libcurl-transport", "index.mjs");
 
-// Prevent "Too many keep-alive connections from this IP address"
-const httpAgent = new http.Agent({ keepAlive: false, maxSockets: 32 });
-const httpsAgent = new https.Agent({ keepAlive: false, maxSockets: 32 });
+// Prevent "Too many keep-alive connections from this IP address" without throttling parallel loads
+const httpAgent = new http.Agent({ keepAlive: false, maxSockets: Infinity });
+const httpsAgent = new https.Agent({ keepAlive: false, maxSockets: Infinity });
 
 const syncServer = createBareServer("/api/sync/", {
   httpAgent,
@@ -98,6 +100,7 @@ app.get("/assets/lib/utils.js", (_req, res) => {
   res.sendFile(path.join(utilsDir, "scramjet-utils.js"));
 });
 app.use("/assets/net/", express.static(netDir));
+app.use("/assets/curl/", express.static(curlDir));
 
 // Server-side AI endpoint
 const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8";
@@ -238,11 +241,17 @@ if (!process.env.VERCEL) {
   const port = Number(process.env.PORT) || 3000;
   const server = http.createServer(handleRequest);
   server.on("upgrade", (req, socket, head) => {
+    const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
+    if (pathname.startsWith("/api/ws")) {
+      req.url = "/wisp/";
+      wispServer.routeRequest(req, socket, head);
+      return;
+    }
     if (syncServer.shouldRoute(req)) {
       syncServer.routeUpgrade(req, socket, head);
-    } else {
-      socket.end();
+      return;
     }
+    socket.end();
   });
   server.listen(port, () => {
     console.log(`Pixelated listening on http://localhost:${port}`);
