@@ -36,7 +36,6 @@ const utilsDir = resolvePkgDir("@mercuryworkshop/scramjet-utils", "scramjet-util
 const netDir = resolvePkgDir("@mercuryworkshop/bare-transport", "index.mjs");
 const curlDir = resolvePkgDir("@mercuryworkshop/libcurl-transport", "index.mjs");
 
-// Prevent "Too many keep-alive connections from this IP address" without throttling parallel loads
 const httpAgent = new http.Agent({ keepAlive: false, maxSockets: Infinity });
 const httpsAgent = new https.Agent({ keepAlive: false, maxSockets: Infinity });
 
@@ -60,6 +59,11 @@ app.use((req, res, next) => {
   next();
 });
 
+app.get("/api/capabilities", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ws: !process.env.VERCEL });
+});
+
 app.get("/sw.js", (_req, res) => {
   res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
   res.setHeader("Service-Worker-Allowed", "/");
@@ -72,7 +76,6 @@ app.get(["/", "/index.html"], (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-// Neutral asset mounts
 app.get("/assets/core/runtime.js", (_req, res) => {
   res.type("application/javascript");
   res.sendFile(path.join(coreDir, "scramjet.js"));
@@ -102,7 +105,6 @@ app.get("/assets/lib/utils.js", (_req, res) => {
 app.use("/assets/net/", express.static(netDir));
 app.use("/assets/curl/", express.static(curlDir));
 
-// Server-side AI endpoint
 const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8";
 const tokenCache = new Map();
 const aiRateLimit = new Map();
@@ -228,6 +230,17 @@ const handleRequest = (req, res) => {
   if (syncServer.shouldRoute(req)) {
     if (process.env.VERCEL) {
       res.setHeader("Connection", "close");
+    }
+    // Fix 411 Length Required on POST beacons by preserving Content-Length into x-bare-headers
+    if (req.headers["x-bare-headers"] && req.headers["content-length"] !== undefined) {
+      try {
+        const bh = JSON.parse(req.headers["x-bare-headers"]);
+        const hasCL = Object.keys(bh).some((k) => k.toLowerCase() === "content-length");
+        if (!hasCL) {
+          bh["Content-Length"] = String(req.headers["content-length"]);
+          req.headers["x-bare-headers"] = JSON.stringify(bh);
+        }
+      } catch {}
     }
     syncServer.routeRequest(req, res);
     return;
