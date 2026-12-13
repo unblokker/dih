@@ -43,7 +43,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .modal-close{background:none;border:none;color:#777;font-size:20px;cursor:pointer;padding:2px 8px;border-radius:6px}
 .modal-close:hover{color:#fff;background:rgba(255,255,255,.08)}
-.settings-tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid rgba(120,0,255,.2);padding-bottom:10px}
+.settings-tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid rgba(120,0,255,.2);padding-bottom:10px;flex-wrap:wrap}
 .settings-tab{padding:7px 12px;border-radius:8px;background:rgba(30,30,50,.5);border:1px solid transparent;color:#888;font-family:inherit;font-size:11px;cursor:pointer;transition:all .2s}
 .settings-tab.active{background:rgba(124,58,237,.22);border-color:rgba(120,0,255,.45);color:#fff}
 .settings-pane{display:none}
@@ -334,6 +334,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 <div class="settings-tabs">
 <button class="settings-tab active" data-stab="cloaks">Cloaks</button>
 <button class="settings-tab" data-stab="panic">Panic Key</button>
+<button class="settings-tab" data-stab="network">Search &amp; Net</button>
 <button class="settings-tab" data-stab="profile">Profile</button>
 </div>
 
@@ -378,6 +379,26 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 <button class="secondary-btn" data-url="https://www.khanacademy.org">Khan Academy</button>
 </div>
 <button class="primary-btn" id="savePanicBtn">SAVE PANIC SETTINGS</button>
+</div>
+
+<div class="settings-pane" id="stab-network">
+<span class="field-label">Default Search Engine</span>
+<select id="searchEngineSelect">
+<option value="https://html.duckduckgo.com/html/?q=">DuckDuckGo HTML (Best compatibility)</option>
+<option value="https://www.bing.com/search?q=">Bing</option>
+<option value="https://search.brave.com/search?q=">Brave Search</option>
+<option value="https://www.startpage.com/do/search?q=">Startpage</option>
+<option value="https://en.wikipedia.org/w/index.php?search=">Wikipedia</option>
+<option value="https://www.google.com/search?q=">Google (May trigger CAPTCHA on shared IPs)</option>
+</select>
+<span class="field-label">Connection Transport</span>
+<select id="transportModeSelect">
+<option value="auto">Auto (WebSocket Tunnel on Northflank/VPS, HTTP Sync on Vercel)</option>
+<option value="ws">WebSocket Tunnel (Best compatibility — requires Northflank/VPS)</option>
+<option value="http">Standard HTTP Sync (For Vercel serverless)</option>
+</select>
+<p class="modal-sub" id="activeTransportLabel" style="margin-bottom:12px">Active mode: detecting...</p>
+<button class="primary-btn" id="saveNetworkBtn">SAVE NETWORK SETTINGS</button>
 </div>
 
 <div class="settings-pane" id="stab-profile">
@@ -429,7 +450,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 <div class="bar">
 <span class="logo" id="logoBtn">&#9619;&#9618;&#9617; Pixelated</span>
 <button class="btn-ghost" id="backBtn" title="Back">&larr;</button>
-<div class="bar-input"><input type="text" id="barInput" placeholder="Search DuckDuckGo, enter URL, or pixelated://chat" autocomplete="off"></div>
+<div class="bar-input"><input type="text" id="barInput" placeholder="Search or enter URL, or pixelated://chat" autocomplete="off"></div>
 <button class="btn-settings" id="settingsBtn" title="Settings">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
 SETTINGS
@@ -440,7 +461,7 @@ SETTINGS
 <div class="newtab" id="newtab">
 <div class="clock" id="homeClock">&#9619;&#9618;&#9617; Pixelated</div>
 <div class="date" id="taglineEl">say pixelated is my glorius king in chat</div>
-<div class="search-box"><input type="text" id="homeInput" placeholder="Search DuckDuckGo, enter URL, or pixelated://chat" autocomplete="off"></div>
+<div class="search-box"><input type="text" id="homeInput" placeholder="Search or enter URL, or pixelated://chat" autocomplete="off"></div>
 <div class="tiles">
 <div class="tile" id="chatTile"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Chat</div>
 <div class="tile" id="aiTile"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="8" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="16" cy="13" r="1.5" fill="currentColor" stroke="none"/><path d="M12 7V4"/><circle cx="12" cy="3" r="1.5"/></svg></span>Pixel AI</div>
@@ -567,6 +588,7 @@ const CHANNELS=['announcements','links','general','offtopic','proxy-talk','help'
 const CHANNEL_DISPLAY={'proxy-talk':'tech-talk'};
 const channelLabel=c=>CHANNEL_DISPLAY[c]||c;
 
+const DEFAULT_SEARCH='https://html.duckduckgo.com/html/?q=';
 const taglines=['say pixelated is my glorius king in chat','pixel ai is tuff'];
 const taglineIdx=(parseInt(localStorage.getItem('pixel_tagline_idx')||'-1',10)+1)%taglines.length;
 localStorage.setItem('pixel_tagline_idx',taglineIdx);
@@ -690,6 +712,7 @@ function openAboutBlankWrapper(){
 }
 
 /* Settings Modal */
+let activeTransportName='detecting...';
 const settingsModal=document.getElementById('settingsModal');
 function openSettings(tabName='cloaks'){
   document.querySelectorAll('.settings-tab').forEach(b=>b.classList.toggle('active',b.dataset.stab===tabName));
@@ -701,6 +724,10 @@ function openSettings(tabName='cloaks'){
   document.getElementById('panicDoubleTapCheck').checked=!!pcfg.doubleTap;
   document.getElementById('panicKeyDisplay').value=pcfg.key||'Escape';
   document.getElementById('panicUrlInput').value=pcfg.url||'https://classroom.google.com';
+
+  document.getElementById('searchEngineSelect').value=localStorage.getItem('pixel_search_engine')||DEFAULT_SEARCH;
+  document.getElementById('transportModeSelect').value=localStorage.getItem('pixel_transport_mode')||'auto';
+  document.getElementById('activeTransportLabel').textContent='Active mode: '+activeTransportName;
 
   const signedIn=!!currentUser;
   document.getElementById('settingsProfileSignedIn').style.display=signedIn?'block':'none';
@@ -767,6 +794,25 @@ document.getElementById('savePanicBtn').addEventListener('click',()=>{
     url
   });
   showToast('Panic settings saved');
+});
+
+document.getElementById('saveNetworkBtn').addEventListener('click',async()=>{
+  const eng=document.getElementById('searchEngineSelect').value;
+  const mode=document.getElementById('transportModeSelect').value;
+  const prevMode=localStorage.getItem('pixel_transport_mode')||'auto';
+  localStorage.setItem('pixel_search_engine',eng);
+  localStorage.setItem('pixel_transport_mode',mode);
+  if(mode!==prevMode&&runtimeCtrl){
+    try{
+      const transport=await buildTransport(mode);
+      runtimeCtrl.setTransport(transport);
+      document.getElementById('activeTransportLabel').textContent='Active mode: '+activeTransportName;
+    }catch(err){
+      showToast('Transport switch failed: '+err.message);
+      return;
+    }
+  }
+  showToast('Search & network settings saved');
 });
 
 document.getElementById('settingsSignInBtn').addEventListener('click',()=>{closeSettings();showAuth('Profile')});
@@ -1478,7 +1524,7 @@ async function openProfileModal(uid){
   profileModal.classList.add('show');
 }
 
-/* Pixel AI (Account Saved Chats + Bold/Markdown Formatting) */
+/* Pixel AI */
 function renderInlineMarkdown(parent,text){
   const rx=/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
   let last=0,m;
@@ -1743,11 +1789,46 @@ document.getElementById('roleBtn').addEventListener('click',async()=>{
   }catch(e){s.textContent='Error: '+e.message}
 });
 
-/* Runtime Container & Tabs */
+/* Runtime Container, Dual Transport & Tabs */
 const tabBar=document.getElementById('tabBar'),tabAdd=document.getElementById('tabAdd'),newtab=document.getElementById('newtab'),wrap=document.getElementById('frameWrap'),loader=document.getElementById('loader'),barInput=document.getElementById('barInput'),homeInput=document.getElementById('homeInput');
 
 const K_CTRL='$'+'scram'+'jetController';
 const K_UTILS='$'+'scram'+'jetUtils';
+
+function probeWsTunnel(wsUrl){
+  return new Promise(resolve=>{
+    let settled=false;
+    const timer=setTimeout(()=>{if(!settled){settled=true;try{ws.close()}catch{}resolve(false)}},1500);
+    let ws;
+    try{
+      ws=new WebSocket(wsUrl);
+      ws.onopen=()=>{if(!settled){settled=true;clearTimeout(timer);ws.close();resolve(true)}};
+      ws.onerror=()=>{if(!settled){settled=true;clearTimeout(timer);resolve(false)}};
+      ws.onclose=()=>{if(!settled){settled=true;clearTimeout(timer);resolve(false)}};
+    }catch{
+      clearTimeout(timer);resolve(false);
+    }
+  });
+}
+
+async function buildTransport(mode){
+  const wsUrl=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/ws/';
+  let useWs=(mode==='ws');
+  if(mode==='auto')useWs=await probeWsTunnel(wsUrl);
+
+  if(useWs){
+    try{
+      const {default:CurlClient}=await import('/assets/curl/index.mjs');
+      activeTransportName='WebSocket Tunnel (High compatibility)';
+      return new CurlClient({wisp:wsUrl});
+    }catch(err){
+      if(mode==='ws')throw err;
+    }
+  }
+  const {default:SyncClient}=await import('/assets/net/index.mjs');
+  activeTransportName='Standard HTTP Sync (Serverless fallback)';
+  return new SyncClient(new URL('/api/sync/',location.href));
+}
 
 let runtimeCtrl=null,runtimeBoot=null;
 async function ensureRuntime(){
@@ -1764,11 +1845,11 @@ async function ensureRuntime(){
       const serviceworker=navigator.serviceWorker.controller||reg.active;
       if(!serviceworker)throw new Error('Background worker failed to start.');
       const {Controller}=ctrlApi;
-      const {default:TransportClient}=await import('/assets/net/index.mjs');
-      const syncUrl=new URL('/api/sync/',location.href);
+      const mode=localStorage.getItem('pixel_transport_mode')||'auto';
+      const transport=await buildTransport(mode);
       const ctrl=new Controller({
         serviceworker,
-        transport:new TransportClient(syncUrl),
+        transport,
         config:{
           prefix:'/~/app/',
           scramjetPath:'/assets/core/runtime.js',
@@ -1791,7 +1872,6 @@ function attachFrame(tab,ctrl){
   if(tab.frame&&tab.iframe)return;
   const utils=globalThis[K_UTILS];
   const iframe=document.createElement('iframe');
-  iframe.setAttribute('referrerpolicy','no-referrer');
   iframe.addEventListener('load',()=>{
     if(tab.id===activeTab)loader.classList.remove('active');
     try{
@@ -1907,12 +1987,14 @@ function closeTab(id){
 }
 
 function switchTab(id){activeTab=id;renderTabs();const t=tabs.find(t=>t.id===id);if(t)activateTab(t)}
-function tabTitle(u){try{const p=new URL(u);if(p.hostname.replace('www.','')==='duckduckgo.com'&&p.searchParams.get('q'))return p.searchParams.get('q');return p.hostname.replace('www.','')}catch{return u}}
+function tabTitle(u){try{const p=new URL(u);if((p.hostname.replace('www.','')==='duckduckgo.com'||p.hostname==='html.duckduckgo.com')&&p.searchParams.get('q'))return p.searchParams.get('q');return p.hostname.replace('www.','')}catch{return u}}
 function normalizeUrl(r){
   const u=r.trim();if(!u)return null;
   if(/^https?:\/\//i.test(u))return u;
   const isSite=!/\s/.test(u)&&(/^localhost(:\d+)?([/?#].*)?$/i.test(u)||/^([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?([/?#].*)?$/i.test(u)||/^\d{1,3}(\.\d{1,3}){3}(:\d+)?([/?#].*)?$/i.test(u));
-  return isSite?'https://'+u:'https://duckduckgo.com/?q='+encodeURIComponent(u);
+  if(isSite)return 'https://'+u;
+  const engine=localStorage.getItem('pixel_search_engine')||DEFAULT_SEARCH;
+  return engine+encodeURIComponent(u);
 }
 function handleInternalUrl(r){
   const u=r.trim().toLowerCase();
