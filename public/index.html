@@ -1795,7 +1795,11 @@ const tabBar=document.getElementById('tabBar'),tabAdd=document.getElementById('t
 const K_CTRL='$'+'scram'+'jetController';
 const K_UTILS='$'+'scram'+'jetUtils';
 
-function probeWsTunnel(wsUrl){
+async function probeWsTunnel(wsUrl){
+  try{
+    const cap=await fetch('/api/capabilities').then(r=>r.ok?r.json():null).catch(()=>null);
+    if(cap&&cap.ws===false)return false;
+  }catch{}
   return new Promise(resolve=>{
     let settled=false;
     const timer=setTimeout(()=>{if(!settled){settled=true;try{ws.close()}catch{}resolve(false)}},1500);
