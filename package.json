@@ -1,15 +1,17 @@
 {
-  "name": "pixelated-app",
+  "name": "pixelated-proxy",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "start": "node --max-http-header-size=131072 server.js"
+    "start": "node server.js"
   },
   "dependencies": {
     "@mercuryworkshop/bare-transport": "^1.0.0",
+    "@mercuryworkshop/libcurl-transport": "^2.0.5",
     "@mercuryworkshop/scramjet": "2.0.67-alpha.2",
     "@mercuryworkshop/scramjet-controller": "0.0.14",
     "@mercuryworkshop/scramjet-utils": "0.0.3",
+    "@mercuryworkshop/wisp-js": "^0.5.4",
     "@tomphttp/bare-server-node": "^2.0.6",
     "express": "^4.21.2"
   }
