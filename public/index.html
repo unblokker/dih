@@ -1792,6 +1792,7 @@ document.getElementById('roleBtn').addEventListener('click',async()=>{
 /* Runtime Container, Dual Transport & Tabs */
 const tabBar=document.getElementById('tabBar'),tabAdd=document.getElementById('tabAdd'),newtab=document.getElementById('newtab'),wrap=document.getElementById('frameWrap'),loader=document.getElementById('loader'),barInput=document.getElementById('barInput'),homeInput=document.getElementById('homeInput');
 
+const K_CORE='$'+'scram'+'jet';
 const K_CTRL='$'+'scram'+'jetController';
 const K_UTILS='$'+'scram'+'jetUtils';
 
@@ -1910,7 +1911,7 @@ function createHistoryCompatPlugin(){
   return new HistoryCompatPlugin();
 }
 
-// Fix Poki / Cloudflare /cdn-cgi/image/ srcset comma-splitting & reconstruct full image URLs
+// Fix Poki / Cloudflare /cdn-cgi/image/ srcset comma-splitting & properly proxy reconstructed URLs
 function createMediaCompatPlugin(){
   const ManagedPlugin=globalThis[K_CTRL]?.ManagedPlugin;
   if(!ManagedPlugin)return null;
@@ -1926,7 +1927,7 @@ function createMediaCompatPlugin(){
     return cleaned;
   }
 
-  function reconstructCdnSrcset(rawSrcset,pageOrigin){
+  function reconstructCdnSrcset(rawSrcset){
     if(!rawSrcset)return null;
     const decAll=(()=>{try{return decodeURIComponent(rawSrcset)}catch{return rawSrcset}})();
     if(!decAll.includes('cdn-cgi/image/'))return null;
@@ -1944,11 +1945,8 @@ function createMediaCompatPlugin(){
         continue;
       }
       if(building){
-        if(pageOrigin&&piece.startsWith(pageOrigin+'/')){
-          piece=piece.slice(pageOrigin.length+1);
-        }else if(piece.startsWith('/')){
-          piece=piece.slice(1);
-        }
+        // Strip any page-origin prefix that was prepended to comma-split options
+        piece=piece.replace(/^https?:\/\/[^/]+\//i,'').replace(/^\/+/,'');
         building+=','+piece;
         if(hasDesc||/\/cdn-cgi\/image\/[^/]+\/.+/i.test(building)){
           return building;
@@ -1958,49 +1956,60 @@ function createMediaCompatPlugin(){
     return building&&/\/cdn-cgi\/image\/[^/]+\/.+/i.test(building)?building:null;
   }
 
-  function fixMediaEl(el,context){
+  function applyProxiedImgSrc(img,rawUrl,context,frame){
+    img.removeAttribute('loading');
+    const rw=globalThis[K_CORE]?.rewriteUrl;
+    const origin=context.client?.url||(frame.url?new URL(frame.url):null);
+    if(typeof rw==='function'&&frame?.context&&origin){
+      try{
+        img.setAttribute('src',rw(rawUrl,frame.context,{origin}));
+        return;
+      }catch{}
+    }
+    // Fallback to DOM src property setter inside the proxied window
+    img.src=rawUrl;
+  }
+
+  function fixMediaEl(el,context,frame){
     if(!el||el.nodeType!==1)return;
-    const pageOrigin=context.client?.url?.origin||'';
     if(el.tagName==='PICTURE'){
       const img=el.querySelector('img');
       let fixed=null;
       el.querySelectorAll('source[srcset]').forEach(srcEl=>{
-        const candidate=reconstructCdnSrcset(srcEl.getAttribute('srcset'),pageOrigin);
+        const candidate=reconstructCdnSrcset(srcEl.getAttribute('srcset'));
         if(candidate&&!fixed)fixed=candidate;
         if(candidate)srcEl.remove();
       });
       if(img){
-        const imgCand=reconstructCdnSrcset(img.getAttribute('srcset'),pageOrigin);
+        const imgCand=reconstructCdnSrcset(img.getAttribute('srcset'));
         if(imgCand){
           if(!fixed)fixed=imgCand;
           img.removeAttribute('srcset');
         }
-        if(fixed){
-          img.setAttribute('src',context.client?.rewriteUrl?context.client.rewriteUrl(fixed):fixed);
-        }
+        if(fixed)applyProxiedImgSrc(img,fixed,context,frame);
       }
       return;
     }
     if(el.tagName==='SOURCE'){
       const pic=el.parentElement;
-      if(pic&&pic.tagName==='PICTURE'){fixMediaEl(pic,context);return}
-      if(reconstructCdnSrcset(el.getAttribute('srcset'),pageOrigin))el.remove();
+      if(pic&&pic.tagName==='PICTURE'){fixMediaEl(pic,context,frame);return}
+      if(reconstructCdnSrcset(el.getAttribute('srcset')))el.remove();
       return;
     }
     if(el.tagName==='IMG'){
-      const fixed=reconstructCdnSrcset(el.getAttribute('srcset'),pageOrigin);
+      const fixed=reconstructCdnSrcset(el.getAttribute('srcset'));
       if(fixed){
         el.removeAttribute('srcset');
-        el.setAttribute('src',context.client?.rewriteUrl?context.client.rewriteUrl(fixed):fixed);
+        applyProxiedImgSrc(el,fixed,context,frame);
       }
     }
   }
 
-  function cleanTree(root,context){
-    if(!root||root.nodeType!==1&&root.nodeType!==9)return;
-    if(root.nodeType===1)fixMediaEl(root,context);
+  function cleanTree(root,context,frame){
+    if(!root||(root.nodeType!==1&&root.nodeType!==9))return;
+    if(root.nodeType===1)fixMediaEl(root,context,frame);
     if(root.querySelectorAll){
-      root.querySelectorAll('picture,source[srcset],img[srcset]').forEach(el=>fixMediaEl(el,context));
+      root.querySelectorAll('picture,source[srcset],img[srcset]').forEach(el=>fixMediaEl(el,context,frame));
     }
   }
 
@@ -2013,13 +2022,13 @@ function createMediaCompatPlugin(){
       this.tap(frame.hooks.init.post,context=>{
         const doc=context.document;
         if(!doc)return;
-        cleanTree(doc,context);
-        doc.addEventListener('DOMContentLoaded',()=>cleanTree(doc,context));
-        context.window.addEventListener('load',()=>cleanTree(doc,context));
+        cleanTree(doc,context,frame);
+        doc.addEventListener('DOMContentLoaded',()=>cleanTree(doc,context,frame));
+        context.window.addEventListener('load',()=>cleanTree(doc,context,frame));
         const mo=new context.window.MutationObserver(muts=>{
           for(const m of muts){
-            if(m.type==='attributes')fixMediaEl(m.target,context);
-            else m.addedNodes.forEach(n=>cleanTree(n,context));
+            if(m.type==='attributes')fixMediaEl(m.target,context,frame);
+            else m.addedNodes.forEach(n=>cleanTree(n,context,frame));
           }
         });
         mo.observe(doc,{subtree:true,childList:true,attributes:true,attributeFilter:['srcset']});
