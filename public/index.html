@@ -384,11 +384,11 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 <div class="settings-pane" id="stab-network">
 <span class="field-label">Default Search Engine</span>
 <select id="searchEngineSelect">
-<option value="https://html.duckduckgo.com/html/?q=">DuckDuckGo HTML (Best compatibility)</option>
-<option value="https://www.bing.com/search?q=">Bing</option>
+<option value="https://www.bing.com/search?q=">Bing (Recommended)</option>
+<option value="https://en.wikipedia.org/w/index.php?search=">Wikipedia</option>
 <option value="https://search.brave.com/search?q=">Brave Search</option>
 <option value="https://www.startpage.com/do/search?q=">Startpage</option>
-<option value="https://en.wikipedia.org/w/index.php?search=">Wikipedia</option>
+<option value="https://html.duckduckgo.com/html/?q=">DuckDuckGo HTML (Blocked on Vercel IPs)</option>
 <option value="https://www.google.com/search?q=">Google (May trigger CAPTCHA on shared IPs)</option>
 </select>
 <span class="field-label">Connection Transport</span>
@@ -1830,7 +1830,7 @@ async function buildTransport(mode){
   return new SyncClient(new URL('/api/sync/',location.href));
 }
 
-let runtimeCtrl=null,runtimeBoot=null;
+let runtimeCtrl=null,runtimeBoot=null,keepaliveTimer=null;
 async function ensureRuntime(){
   if(runtimeCtrl)return runtimeCtrl;
   if(!runtimeBoot){
@@ -1858,6 +1858,11 @@ async function ensureRuntime(){
         }
       });
       await ctrl.wait();
+      if(!keepaliveTimer){
+        keepaliveTimer=setInterval(()=>{
+          try{(navigator.serviceWorker.controller||serviceworker)?.postMessage('keepalive')}catch{}
+        },15000);
+      }
       runtimeCtrl=ctrl;
       return ctrl;
     })().catch(err=>{runtimeBoot=null;throw err});
@@ -1865,6 +1870,41 @@ async function ensureRuntime(){
   return runtimeBoot;
 }
 ensureRuntime().catch(()=>{});
+
+// Fix Poki / SPA /undefined bug when history.pushState or replaceState omits the 3rd url argument
+function createHistoryCompatPlugin(){
+  const ManagedPlugin=globalThis[K_CTRL]?.ManagedPlugin;
+  if(!ManagedPlugin)return null;
+  class HistoryCompatPlugin extends ManagedPlugin{
+    constructor(){
+      super('history-compat');
+      this.dependencies=[];
+    }
+    install(frame){
+      this.tap(frame.hooks.init.post,context=>{
+        const win=context.window;
+        if(!win||!win.history)return;
+        const proto=win.History?.prototype;
+        for(const method of ['pushState','replaceState']){
+          const target=Object.prototype.hasOwnProperty.call(win.history,method)?win.history:proto;
+          if(!target)continue;
+          const orig=target[method];
+          if(typeof orig!=='function'||orig.__pixelHistoryPatched)continue;
+          const wrapped=function(state,title,url){
+            if(arguments.length<3||url===undefined||url===null){
+              const currentUrl=context.client?.url?.href||'';
+              return orig.call(this,state,title,currentUrl);
+            }
+            return orig.apply(this,arguments);
+          };
+          wrapped.__pixelHistoryPatched=true;
+          target[method]=wrapped;
+        }
+      });
+    }
+  }
+  return new HistoryCompatPlugin();
+}
 
 let tabs=[{id:1,url:null,title:'New Tab',type:'home'}],activeTab=1,nextId=2;
 
@@ -1893,31 +1933,32 @@ function attachFrame(tab,ctrl){
   });
   wrap.appendChild(iframe);
   tab.iframe=iframe;
-  tab.frame=ctrl.createFrame(iframe,{
-    plugins:[
-      new utils.UrlWatcherPlugin(url=>{
-        if(String(url).toLowerCase().startsWith('about:')){
-          addTab({type:'home',title:'New Tab'});
-          return;
-        }
-        tab.url=url;
-        tab.title=tabTitle(url);
-        if(tab.id===activeTab){
-          barInput.value=url;
-          loader.classList.remove('active');
-        }
-        renderTabs();
-      }),
-      new utils.CatchEscapedLinksPlugin(url=>{
-        if(url.href.toLowerCase().startsWith('about:')){
-          addTab({type:'home',title:'New Tab'});
-        }else{
-          openEmbeddedTab(url.href);
-        }
-        return new URL(location.href);
-      })
-    ]
-  });
+  const plugins=[
+    new utils.UrlWatcherPlugin(url=>{
+      if(String(url).toLowerCase().startsWith('about:')){
+        addTab({type:'home',title:'New Tab'});
+        return;
+      }
+      tab.url=url;
+      tab.title=tabTitle(url);
+      if(tab.id===activeTab){
+        barInput.value=url;
+        loader.classList.remove('active');
+      }
+      renderTabs();
+    }),
+    new utils.CatchEscapedLinksPlugin(url=>{
+      if(url.href.toLowerCase().startsWith('about:')){
+        addTab({type:'home',title:'New Tab'});
+      }else{
+        openEmbeddedTab(url.href);
+      }
+      return new URL(location.href);
+    })
+  ];
+  const histCompat=createHistoryCompatPlugin();
+  if(histCompat)plugins.push(histCompat);
+  tab.frame=ctrl.createFrame(iframe,{plugins});
 }
 
 function renderTabs(){
@@ -1987,7 +2028,7 @@ function closeTab(id){
 }
 
 function switchTab(id){activeTab=id;renderTabs();const t=tabs.find(t=>t.id===id);if(t)activateTab(t)}
-function tabTitle(u){try{const p=new URL(u);if((p.hostname.replace('www.','')==='duckduckgo.com'||p.hostname==='html.duckduckgo.com')&&p.searchParams.get('q'))return p.searchParams.get('q');return p.hostname.replace('www.','')}catch{return u}}
+function tabTitle(u){try{const p=new URL(u);if((p.hostname.replace('www.','')==='duckduckgo.com'||p.hostname==='html.duckduckgo.com'||p.hostname.replace('www.','')==='bing.com')&&p.searchParams.get('q'))return p.searchParams.get('q');return p.hostname.replace('www.','')}catch{return u}}
 function normalizeUrl(r){
   const u=r.trim();if(!u)return null;
   if(/^https?:\/\//i.test(u))return u;
