@@ -1910,31 +1910,100 @@ function createHistoryCompatPlugin(){
   return new HistoryCompatPlugin();
 }
 
-// Fix broken /cdn-cgi/image/ srcset comma-splitting on Poki & Cloudflare-imaged sites
+// Fix Poki / Cloudflare /cdn-cgi/image/ srcset comma-splitting & reconstruct full image URLs
 function createMediaCompatPlugin(){
   const ManagedPlugin=globalThis[K_CTRL]?.ManagedPlugin;
   if(!ManagedPlugin)return null;
-  const isBrokenCdnSrcset=val=>{
-    if(!val)return false;
-    const dec=(()=>{try{return decodeURIComponent(val)}catch{return val}})();
-    if(!dec.includes('cdn-cgi/image/'))return false;
-    return /(?:^|,)\s*(?:https?:\/\/[^\s,]*cdn-cgi\/image\/[^/\s,]+(?:,|$)|[^/\s,]*(?:width|height|quality|fit|f|dpr)=)/i.test(dec);
-  };
-  const cleanNode=node=>{
-    if(!node||node.nodeType!==1)return;
-    if((node.tagName==='IMG'||node.tagName==='SOURCE')&&isBrokenCdnSrcset(node.getAttribute('srcset'))){
-      node.removeAttribute('srcset');
-      if(node.tagName==='SOURCE')node.remove();
+
+  function decodeProxyPart(part){
+    const cleaned=String(part||'').trim().replace(/\s+\d+(?:\.\d+)?[wx]$/i,'').trim();
+    const encIdx=cleaned.search(/https?%3A%2F%2F/i);
+    if(encIdx!==-1){
+      try{return decodeURIComponent(cleaned.slice(encIdx));}catch{}
     }
-    if(node.querySelectorAll){
-      node.querySelectorAll('source[srcset],img[srcset]').forEach(el=>{
-        if(isBrokenCdnSrcset(el.getAttribute('srcset'))){
-          el.removeAttribute('srcset');
-          if(el.tagName==='SOURCE')el.remove();
+    const rawIdx=cleaned.search(/https?:\/\//i);
+    if(rawIdx!==-1)return cleaned.slice(rawIdx);
+    return cleaned;
+  }
+
+  function reconstructCdnSrcset(rawSrcset,pageOrigin){
+    if(!rawSrcset)return null;
+    const decAll=(()=>{try{return decodeURIComponent(rawSrcset)}catch{return rawSrcset}})();
+    if(!decAll.includes('cdn-cgi/image/'))return null;
+    const parts=rawSrcset.split(',');
+    let building='';
+    for(const rawPart of parts){
+      const hasDesc=/\s+\d+(?:\.\d+)?[wx]\s*$/i.test(rawPart);
+      let piece=decodeProxyPart(rawPart);
+      if(!piece)continue;
+      if(piece.includes('cdn-cgi/image/')){
+        building=piece;
+        if(/\/cdn-cgi\/image\/[^/]+\/.+\.(?:png|jpe?g|webp|gif|avif|jfif|svg)/i.test(building)){
+          return building;
         }
-      });
+        continue;
+      }
+      if(building){
+        if(pageOrigin&&piece.startsWith(pageOrigin+'/')){
+          piece=piece.slice(pageOrigin.length+1);
+        }else if(piece.startsWith('/')){
+          piece=piece.slice(1);
+        }
+        building+=','+piece;
+        if(hasDesc||/\/cdn-cgi\/image\/[^/]+\/.+/i.test(building)){
+          return building;
+        }
+      }
     }
-  };
+    return building&&/\/cdn-cgi\/image\/[^/]+\/.+/i.test(building)?building:null;
+  }
+
+  function fixMediaEl(el,context){
+    if(!el||el.nodeType!==1)return;
+    const pageOrigin=context.client?.url?.origin||'';
+    if(el.tagName==='PICTURE'){
+      const img=el.querySelector('img');
+      let fixed=null;
+      el.querySelectorAll('source[srcset]').forEach(srcEl=>{
+        const candidate=reconstructCdnSrcset(srcEl.getAttribute('srcset'),pageOrigin);
+        if(candidate&&!fixed)fixed=candidate;
+        if(candidate)srcEl.remove();
+      });
+      if(img){
+        const imgCand=reconstructCdnSrcset(img.getAttribute('srcset'),pageOrigin);
+        if(imgCand){
+          if(!fixed)fixed=imgCand;
+          img.removeAttribute('srcset');
+        }
+        if(fixed){
+          img.setAttribute('src',context.client?.rewriteUrl?context.client.rewriteUrl(fixed):fixed);
+        }
+      }
+      return;
+    }
+    if(el.tagName==='SOURCE'){
+      const pic=el.parentElement;
+      if(pic&&pic.tagName==='PICTURE'){fixMediaEl(pic,context);return}
+      if(reconstructCdnSrcset(el.getAttribute('srcset'),pageOrigin))el.remove();
+      return;
+    }
+    if(el.tagName==='IMG'){
+      const fixed=reconstructCdnSrcset(el.getAttribute('srcset'),pageOrigin);
+      if(fixed){
+        el.removeAttribute('srcset');
+        el.setAttribute('src',context.client?.rewriteUrl?context.client.rewriteUrl(fixed):fixed);
+      }
+    }
+  }
+
+  function cleanTree(root,context){
+    if(!root||root.nodeType!==1&&root.nodeType!==9)return;
+    if(root.nodeType===1)fixMediaEl(root,context);
+    if(root.querySelectorAll){
+      root.querySelectorAll('picture,source[srcset],img[srcset]').forEach(el=>fixMediaEl(el,context));
+    }
+  }
+
   class MediaCompatPlugin extends ManagedPlugin{
     constructor(){
       super('media-compat');
@@ -1944,14 +2013,16 @@ function createMediaCompatPlugin(){
       this.tap(frame.hooks.init.post,context=>{
         const doc=context.document;
         if(!doc)return;
-        doc.addEventListener('DOMContentLoaded',()=>cleanNode(doc.documentElement));
+        cleanTree(doc,context);
+        doc.addEventListener('DOMContentLoaded',()=>cleanTree(doc,context));
+        context.window.addEventListener('load',()=>cleanTree(doc,context));
         const mo=new context.window.MutationObserver(muts=>{
           for(const m of muts){
-            if(m.type==='attributes')cleanNode(m.target);
-            else m.addedNodes.forEach(cleanNode);
+            if(m.type==='attributes')fixMediaEl(m.target,context);
+            else m.addedNodes.forEach(n=>cleanTree(n,context));
           }
         });
-        mo.observe(doc.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['srcset']});
+        mo.observe(doc,{subtree:true,childList:true,attributes:true,attributeFilter:['srcset']});
       });
     }
   }
