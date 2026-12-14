@@ -105,12 +105,160 @@ app.get("/assets/lib/utils.js", (_req, res) => {
 app.use("/assets/net/", express.static(netDir));
 app.use("/assets/curl/", express.static(curlDir));
 
+/* ==================== SMART SEARCH AGGREGATOR ==================== */
+function decodeEntities(str) {
+  return String(str || "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&#x27;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const SEARCH_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+async function searchDuckDuckGo(q) {
+  const r = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}`, {
+    headers: { "User-Agent": SEARCH_UA, "Accept-Language": "en-US,en;q=0.9" },
+  });
+  if (!r.ok) return [];
+  const html = await r.text();
+  if (html.includes("anonymized error code") || html.includes("anomaly-modal")) return [];
+
+  const results = [];
+  const blocks = html.split(/class="result\s+results_links/i).slice(1);
+  for (const blk of blocks) {
+    const linkMatch = blk.match(/class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
+    if (!linkMatch) continue;
+    let url = decodeEntities(linkMatch[1]);
+    if (url.startsWith("//")) url = "https:" + url;
+    try {
+      const parsed = new URL(url);
+      const uddg = parsed.searchParams.get("uddg");
+      if (uddg) url = uddg;
+    } catch {}
+    if (!/^https?:\/\//i.test(url)) continue;
+    const title = decodeEntities(linkMatch[2]);
+    const snipMatch = blk.match(/class="result__snippet"[^>]*>([\s\S]*?)<\/a>|class="result__snippet"[^>]*>([\s\S]*?)<\/div>/i);
+    const snippet = decodeEntities(snipMatch?.[1] || snipMatch?.[2] || "");
+    if (title) results.push({ title, url, snippet });
+    if (results.length >= 12) break;
+  }
+  return results;
+}
+
+async function searchBing(q) {
+  const r = await fetch(`https://www.bing.com/search?q=${encodeURIComponent(q)}&setlang=en`, {
+    headers: { "User-Agent": SEARCH_UA, "Accept-Language": "en-US,en;q=0.9" },
+  });
+  if (!r.ok) return [];
+  const html = await r.text();
+  const results = [];
+  const algoRx = /<li class="b_algo"[^>]*>([\s\S]*?)<\/li>/gi;
+  let m;
+  while ((m = algoRx.exec(html)) !== null) {
+    const blk = m[1];
+    const linkMatch = blk.match(/<h2[^>]*>[\s\S]*?<a[^>]*href="(https?:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
+    if (!linkMatch) continue;
+    const url = decodeEntities(linkMatch[1]);
+    const title = decodeEntities(linkMatch[2]);
+    const snipMatch = blk.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+    const snippet = decodeEntities(snipMatch?.[1] || "");
+    if (title && /^https?:\/\//i.test(url)) results.push({ title, url, snippet });
+    if (results.length >= 12) break;
+  }
+  return results;
+}
+
+async function searchWikipedia(q) {
+  const r = await fetch(
+    `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=8&format=json&utf8=1`,
+    { headers: { "User-Agent": "PixelatedApp/1.0" } }
+  );
+  if (!r.ok) return { instant: null, results: [] };
+  const data = await r.json().catch(() => null);
+  const items = data?.query?.search || [];
+  const results = items.map((it) => ({
+    title: `${it.title} - Wikipedia`,
+    url: `https://en.wikipedia.org/wiki/${encodeURIComponent(it.title.replace(/ /g, "_"))}`,
+    snippet: decodeEntities(it.snippet || ""),
+  }));
+  let instant = null;
+  if (items[0]) {
+    const sumRes = await fetch(
+      `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(items[0].title.replace(/ /g, "_"))}`,
+      { headers: { "User-Agent": "PixelatedApp/1.0" } }
+    ).catch(() => null);
+    if (sumRes && sumRes.ok) {
+      const sum = await sumRes.json().catch(() => null);
+      if (sum?.extract && sum.type !== "disambiguation") {
+        instant = {
+          title: sum.title,
+          extract: sum.extract.slice(0, 420),
+          url: sum.content_urls?.desktop?.page || results[0]?.url,
+        };
+      }
+    }
+  }
+  return { instant, results };
+}
+
+app.get("/api/search", async (req, res) => {
+  const q = String(req.query.q || "").trim().slice(0, 300);
+  if (!q) return res.status(400).json({ error: "Missing query" });
+  try {
+    const [ddgRes, bingRes, wikiRes] = await Promise.allSettled([
+      searchDuckDuckGo(q),
+      searchBing(q),
+      searchWikipedia(q),
+    ]);
+
+    const ddg = ddgRes.status === "fulfilled" ? ddgRes.value : [];
+    const bing = bingRes.status === "fulfilled" ? bingRes.value : [];
+    const wiki = wikiRes.status === "fulfilled" ? wikiRes.value : { instant: null, results: [] };
+
+    let results = [];
+    let source = "";
+    if (ddg.length > 0) {
+      results = ddg;
+      source = "DuckDuckGo";
+    } else if (bing.length > 0) {
+      results = bing;
+      source = "Bing";
+    } else if (wiki.results.length > 0) {
+      results = wiki.results;
+      source = "Wikipedia";
+    }
+
+    return res.json({ q, source, instant: wiki.instant, results });
+  } catch (err) {
+    return res.status(500).json({ error: err?.message || "Search failed", results: [] });
+  }
+});
+
+/* ==================== GEMINI AI STREAMING & VISION ==================== */
 const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8";
 const tokenCache = new Map();
 const aiRateLimit = new Map();
 
-const ALLOWED_GEMINI_MODELS = new Set(["gemini-3.5-flash-lite", "gemini-3.8-flash"]);
-const ALLOWED_CLAUDE_MODELS = new Set(["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"]);
+const ALLOWED_GEMINI_MODELS = new Set([
+  "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
+  "gemini-2.5-flash",
+]);
+
+const PERSONA_PROMPTS = {
+  general: "You are Pixel AI, a helpful, friendly, and clear assistant.",
+  tutor: "You are Pixel AI in Study Tutor mode. Explain concepts step-by-step, check understanding, and break problems into clear pieces instead of just giving bare answers.",
+  coder: "You are Pixel AI in Coder mode. Give clean, working, well-structured code with concise explanations and edge-case notes.",
+  concise: "You are Pixel AI in Concise mode. Answer accurately in as few words/bullet points as possible.",
+};
 
 async function verifyFirebaseToken(idToken) {
   if (!idToken || typeof idToken !== "string" || idToken.length > 4096) return null;
@@ -137,13 +285,34 @@ async function verifyFirebaseToken(idToken) {
 function checkAiRateLimit(uid) {
   const now = Date.now();
   const list = (aiRateLimit.get(uid) || []).filter((t) => now - t < 60_000);
-  if (list.length >= 20) return false;
+  if (list.length >= 25) return false;
   list.push(now);
   aiRateLimit.set(uid, list);
   return true;
 }
 
-app.post("/api/ai", express.json({ limit: "512kb" }), async (req, res) => {
+function buildGeminiContents(messages) {
+  const out = [];
+  for (const m of messages) {
+    if (!m || (m.role !== "user" && m.role !== "assistant")) continue;
+    const parts = [];
+    if (typeof m.text === "string" && m.text.trim()) {
+      parts.push({ text: m.text.slice(0, 12000) });
+    }
+    if (typeof m.image === "string" && m.role === "user") {
+      const match = m.image.match(/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/);
+      if (match && match[2].length <= 4_500_000) {
+        parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
+      }
+    }
+    if (parts.length > 0) {
+      out.push({ role: m.role === "assistant" ? "model" : "user", parts });
+    }
+  }
+  return out;
+}
+
+app.post("/api/ai", express.json({ limit: "4mb" }), async (req, res) => {
   try {
     const authHeader = req.headers.authorization || "";
     const idToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
@@ -151,76 +320,107 @@ app.post("/api/ai", express.json({ limit: "512kb" }), async (req, res) => {
     if (!user) return res.status(401).json({ error: "Sign in required" });
     if (!checkAiRateLimit(user.localId)) return res.status(429).json({ error: "Rate limit exceeded. Wait a moment." });
 
-    const { model, messages } = req.body || {};
+    const { model, messages, persona, tabContext, stream } = req.body || {};
+    if (!ALLOWED_GEMINI_MODELS.has(model)) {
+      return res.status(400).json({ error: "Unsupported AI model" });
+    }
     if (!Array.isArray(messages) || messages.length === 0 || messages.length > 60) {
       return res.status(400).json({ error: "Invalid message history" });
     }
 
-    const cleanMessages = messages
-      .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string" && m.text.trim())
-      .map((m) => ({ role: m.role, text: m.text.slice(0, 12000) }));
+    const contents = buildGeminiContents(messages);
+    if (contents.length === 0) return res.status(400).json({ error: "Empty prompt" });
 
-    if (cleanMessages.length === 0) return res.status(400).json({ error: "Empty prompt" });
+    const keys = (process.env.GEMINI_API_KEY || "").split(",").map((k) => k.trim()).filter(Boolean);
+    if (keys.length === 0) return res.status(500).json({ error: "GEMINI_API_KEY is not configured on the server" });
 
-    if (ALLOWED_CLAUDE_MODELS.has(model)) {
-      const keys = (process.env.CLAUDE_API_KEY || "").split(",").map((k) => k.trim()).filter(Boolean);
-      if (keys.length === 0) return res.status(500).json({ error: "CLAUDE_API_KEY is not configured on the server" });
-
-      let lastErr = "Claude request failed";
-      for (const key of keys) {
-        const r = await fetch("https://api.anthropic.com/v1/messages", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-api-key": key,
-            "anthropic-version": "2023-06-01",
-          },
-          body: JSON.stringify({
-            model,
-            max_tokens: 2048,
-            messages: cleanMessages.map((m) => ({ role: m.role, content: m.text })),
-          }),
-        });
-        const data = await r.json().catch(() => ({}));
-        if (r.ok) return res.json({ text: data.content?.[0]?.text || "(no response)" });
-        lastErr = data.error?.message || `HTTP ${r.status}`;
-        if (![429, 403].includes(r.status)) break;
-      }
-      return res.status(502).json({ error: lastErr });
+    let systemText = PERSONA_PROMPTS[persona] || PERSONA_PROMPTS.general;
+    if (tabContext && typeof tabContext === "object" && typeof tabContext.url === "string") {
+      const safeTitle = String(tabContext.title || "").slice(0, 120);
+      const safeUrl = String(tabContext.url || "").slice(0, 300);
+      const safeText = String(tabContext.text || "").slice(0, 6000);
+      systemText += `\n\nThe user has an active webpage open:\nTitle: ${safeTitle}\nURL: ${safeUrl}\nPage Excerpt:\n${safeText}`;
     }
 
-    if (ALLOWED_GEMINI_MODELS.has(model)) {
-      const keys = (process.env.GEMINI_API_KEY || "").split(",").map((k) => k.trim()).filter(Boolean);
-      if (keys.length === 0) return res.status(500).json({ error: "GEMINI_API_KEY is not configured on the server" });
+    const payload = {
+      systemInstruction: { parts: [{ text: systemText }] },
+      contents,
+      generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
+    };
 
-      let lastErr = "Gemini request failed";
+    if (stream) {
+      let upstream = null;
+      let lastErr = "Gemini stream failed";
       for (const key of keys) {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`;
         const r = await fetch(endpoint, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": key,
-          },
-          body: JSON.stringify({
-            contents: cleanMessages.map((m) => ({
-              role: m.role === "assistant" ? "model" : "user",
-              parts: [{ text: m.text }],
-            })),
-            generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
-          }),
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify(payload),
         });
-        const data = await r.json().catch(() => ({}));
-        if (r.ok) return res.json({ text: data.candidates?.[0]?.content?.parts?.[0]?.text || "(no response)" });
-        lastErr = data.error?.message || `HTTP ${r.status}`;
+        if (r.ok && r.body) {
+          upstream = r;
+          break;
+        }
+        const errData = await r.json().catch(() => ({}));
+        lastErr = errData.error?.message || `HTTP ${r.status}`;
         if (![429, 403].includes(r.status)) break;
       }
-      return res.status(502).json({ error: lastErr });
+
+      if (!upstream) return res.status(502).json({ error: lastErr });
+
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("Connection", "keep-alive");
+      res.flushHeaders?.();
+
+      const reader = upstream.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr || jsonStr === "[DONE]") continue;
+            try {
+              const parsed = JSON.parse(jsonStr);
+              const chunk = parsed.candidates?.[0]?.content?.parts?.[0]?.text || "";
+              if (chunk) {
+                res.write(`data: ${JSON.stringify({ chunk })}\n\n`);
+              }
+            } catch {}
+          }
+        }
+      } finally {
+        res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+        res.end();
+      }
+      return;
     }
 
-    return res.status(400).json({ error: "Unsupported AI model" });
+    let lastErr = "Gemini request failed";
+    for (const key of keys) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const r = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(payload),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok) return res.json({ text: data.candidates?.[0]?.content?.parts?.[0]?.text || "(no response)" });
+      lastErr = data.error?.message || `HTTP ${r.status}`;
+      if (![429, 403].includes(r.status)) break;
+    }
+    return res.status(502).json({ error: lastErr });
   } catch (err) {
-    return res.status(500).json({ error: err?.message || "Server AI error" });
+    if (!res.headersSent) return res.status(500).json({ error: err?.message || "Server AI error" });
+    res.end();
   }
 });
 
@@ -231,7 +431,6 @@ const handleRequest = (req, res) => {
     if (process.env.VERCEL) {
       res.setHeader("Connection", "close");
     }
-    // Fix 411 Length Required on POST beacons by preserving Content-Length into x-bare-headers
     if (req.headers["x-bare-headers"] && req.headers["content-length"] !== undefined) {
       try {
         const bh = JSON.parse(req.headers["x-bare-headers"]);
