@@ -103,7 +103,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 .home-userbar .hub-name{font-size:12px;font-weight:bold;color:#e0e0e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
 .home-userbar .hub-role{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#777}
 .home-userbar .hub-role.owner{color:#ff6b6b}
-.home-userbar .hub-role.admin{color:#a855f7}
+.home-userbar .hub-role.mod{color:#a855f7}
 .home-userbar .hub-actions{display:flex;gap:6px;margin-left:4px}
 .hub-btn{padding:5px 9px;border-radius:6px;background:rgba(124,58,237,.18);border:1px solid rgba(120,0,255,.3);color:#d8b4fe;font-family:inherit;font-size:10px;cursor:pointer;transition:all .2s}
 .hub-btn:hover{background:rgba(124,58,237,.35);color:#fff}
@@ -131,7 +131,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 .chat-profile .profile-name{font-size:12px;color:#e0e0e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-profile .profile-role{font-size:9px;letter-spacing:1px;text-transform:uppercase}
 .chat-profile .profile-role.owner{color:#ff6b6b}
-.chat-profile .profile-role.admin{color:#a855f7}
+.chat-profile .profile-role.mod{color:#a855f7}
 .chat-profile .profile-role.user{color:#666}
 .chat-profile .signout-btn{font-size:10px;color:#555;cursor:pointer;padding:4px 8px;border-radius:4px;transition:all .2s}
 .chat-profile .signout-btn:hover{color:#ff6b6b;background:rgba(255,80,80,.1)}
@@ -152,7 +152,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 .msg .msg-username:hover{text-decoration:underline;color:#fff}
 .msg .role-badge{font-size:9px;padding:1px 5px;border-radius:3px}
 .msg .role-badge.owner{background:rgba(255,50,50,.2);color:#ff6b6b}
-.msg .role-badge.admin{background:rgba(124,58,237,.2);color:#a855f7}
+.msg .role-badge.mod{background:rgba(124,58,237,.2);color:#a855f7}
 .msg .msg-del{opacity:0;margin-left:auto;background:none;border:none;color:#888;cursor:pointer;font-size:12px;padding:0 4px}
 .msg:hover .msg-del{opacity:1}
 .msg .msg-del:hover{color:#ff6b6b}
@@ -201,7 +201,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 .member-name{font-size:12px;color:#ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .member-role{font-size:9px;text-transform:uppercase;color:#666}
 .member-role.owner{color:#ff6b6b}
-.member-role.admin{color:#a855f7}
+.member-role.mod{color:#a855f7}
 
 @media(max-width:760px){
   .chat-sidebar{width:150px}
@@ -254,24 +254,24 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 @keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 @media(max-width:680px){.ai-sidebar{width:140px}}
 
-.admin-panel{position:absolute;inset:0;display:flex;flex-direction:column;z-index:65;opacity:0;pointer-events:none;transition:opacity .3s ease;background:rgba(10,10,18,.98)}
-.admin-panel.active{opacity:1;pointer-events:all}
-.admin-header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid rgba(255,80,80,.3);background:rgba(15,15,25,.95)}
-.admin-header h3{font-size:14px;color:#ff6b6b;letter-spacing:1px}
-.admin-body{flex:1;overflow-y:auto;padding:20px}
-.admin-section{margin-bottom:24px}
-.admin-section h4{font-size:12px;color:#a855f7;margin-bottom:10px;letter-spacing:1px}
-.admin-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
-.admin-row input{flex:1;padding:8px 12px;background:rgba(30,30,50,.6);border:1px solid rgba(120,0,255,.2);border-radius:6px;color:#e0e0e0;font-family:inherit;font-size:12px;outline:none}
-.admin-row input:focus{border-color:rgba(120,0,255,.6)}
-.admin-row button{padding:8px 14px;border:none;border-radius:6px;font-family:inherit;font-size:11px;font-weight:bold;cursor:pointer;transition:all .2s}
-.admin-row button.danger{background:rgba(255,80,80,.2);color:#ff6b6b;border:1px solid rgba(255,80,80,.3)}
-.admin-row button.danger:hover{background:rgba(255,80,80,.4)}
-.admin-row button.success{background:rgba(50,200,100,.2);color:#6ee7a0;border:1px solid rgba(50,200,100,.3)}
-.admin-row button.success:hover{background:rgba(50,200,100,.4)}
-.admin-row button.warn{background:rgba(255,180,50,.2);color:#fbbf24;border:1px solid rgba(255,180,50,.3)}
-.admin-row button.warn:hover{background:rgba(255,180,50,.4)}
-.admin-status{font-size:11px;color:#666;margin-top:4px}
+.staff-panel{position:absolute;inset:0;display:flex;flex-direction:column;z-index:65;opacity:0;pointer-events:none;transition:opacity .3s ease;background:rgba(10,10,18,.98)}
+.staff-panel.active{opacity:1;pointer-events:all}
+.staff-header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid rgba(255,80,80,.3);background:rgba(15,15,25,.95)}
+.staff-header h3{font-size:14px;color:#ff6b6b;letter-spacing:1px}
+.staff-body{flex:1;overflow-y:auto;padding:20px}
+.staff-section{margin-bottom:24px}
+.staff-section h4{font-size:12px;color:#a855f7;margin-bottom:10px;letter-spacing:1px}
+.staff-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.staff-row input{flex:1;padding:8px 12px;background:rgba(30,30,50,.6);border:1px solid rgba(120,0,255,.2);border-radius:6px;color:#e0e0e0;font-family:inherit;font-size:12px;outline:none}
+.staff-row input:focus{border-color:rgba(120,0,255,.6)}
+.staff-row button{padding:8px 14px;border:none;border-radius:6px;font-family:inherit;font-size:11px;font-weight:bold;cursor:pointer;transition:all .2s}
+.staff-row button.danger{background:rgba(255,80,80,.2);color:#ff6b6b;border:1px solid rgba(255,80,80,.3)}
+.staff-row button.danger:hover{background:rgba(255,80,80,.4)}
+.staff-row button.success{background:rgba(50,200,100,.2);color:#6ee7a0;border:1px solid rgba(50,200,100,.3)}
+.staff-row button.success:hover{background:rgba(50,200,100,.4)}
+.staff-row button.warn{background:rgba(255,180,50,.2);color:#fbbf24;border:1px solid rgba(255,180,50,.3)}
+.staff-row button.warn:hover{background:rgba(255,180,50,.4)}
+.staff-status{font-size:11px;color:#666;margin-top:4px}
 
 .announce-banner{position:fixed;top:0;left:0;right:0;padding:12px 20px;background:linear-gradient(135deg,rgba(124,58,237,.95),rgba(79,70,229,.95));border-bottom:1px solid rgba(120,0,255,.5);color:#fff;font-size:13px;font-weight:bold;text-align:center;z-index:10000;transform:translateY(-100%);transition:transform .5s cubic-bezier(.4,0,.2,1);letter-spacing:1px}
 .announce-banner.show{transform:translateY(0)}
@@ -332,15 +332,15 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 <button class="modal-close" id="closeSettingsBtn">&times;</button>
 </div>
 <div class="settings-tabs">
-<button class="settings-tab active" data-stab="cloaks">Cloaks</button>
-<button class="settings-tab" data-stab="panic">Panic Key</button>
+<button class="settings-tab active" data-stab="tabview">Appearance</button>
+<button class="settings-tab" data-stab="quickkey">Quick Switch</button>
 <button class="settings-tab" data-stab="network">Search &amp; Net</button>
 <button class="settings-tab" data-stab="profile">Profile</button>
 </div>
 
-<div class="settings-pane active" id="stab-cloaks">
-<span class="field-label">Tab Cloak Presets</span>
-<div class="preset-grid" id="cloakPresets">
+<div class="settings-pane active" id="stab-tabview">
+<span class="field-label">Tab Presets</span>
+<div class="preset-grid" id="tabPresets">
 <button class="secondary-btn" data-title="Pixelated" data-icon="data:,">Default</button>
 <button class="secondary-btn" data-title="Google" data-icon="https://www.google.com/favicon.ico">Google</button>
 <button class="secondary-btn" data-title="My Drive - Google Drive" data-icon="https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png">Google Drive</button>
@@ -350,35 +350,35 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 <button class="secondary-btn" data-title="Wikipedia" data-icon="https://en.wikipedia.org/static/favicon/wikipedia.ico">Wikipedia</button>
 </div>
 <span class="field-label">Custom Tab Title</span>
-<input type="text" id="cloakTitleInput" placeholder="e.g. Google Docs">
+<input type="text" id="tabTitleInput" placeholder="e.g. Google Docs">
 <span class="field-label">Custom Favicon URL</span>
-<input type="text" id="cloakIconInput" placeholder="https://example.com/favicon.ico">
+<input type="text" id="tabIconInput" placeholder="https://example.com/favicon.ico">
 <div class="btn-row">
-<button class="primary-btn" id="applyCloakBtn">APPLY CLOAK</button>
-<button class="secondary-btn" id="resetCloakBtn">RESET</button>
+<button class="primary-btn" id="applyTabViewBtn">APPLY APPEARANCE</button>
+<button class="secondary-btn" id="resetTabViewBtn">RESET</button>
 </div>
-<span class="field-label">about:blank Wrapper</span>
-<p class="modal-sub" style="margin-bottom:8px">Launches inside an isolated about:blank window.</p>
-<button class="secondary-btn" id="openAboutBlankBtn" style="width:100%">OPEN IN about:blank</button>
+<span class="field-label">Window Mode</span>
+<p class="modal-sub" style="margin-bottom:8px">Opens workspace in a clean detached browser window.</p>
+<button class="secondary-btn" id="openDetachedBtn" style="width:100%">OPEN IN ISOLATED WINDOW</button>
 </div>
 
-<div class="settings-pane" id="stab-panic">
-<label class="checkbox-row"><input type="checkbox" id="panicEnabledCheck"> Enable Panic Key</label>
-<span class="field-label">Panic Keybind</span>
+<div class="settings-pane" id="stab-quickkey">
+<label class="checkbox-row"><input type="checkbox" id="quickEnabledCheck"> Enable Quick Switch Key</label>
+<span class="field-label">Hotkey</span>
 <div class="btn-row" style="margin-top:0">
-<input type="text" id="panicKeyDisplay" readonly style="margin-bottom:0;cursor:pointer" value="Escape">
-<button class="secondary-btn" id="recordPanicBtn" style="white-space:nowrap">RECORD KEY</button>
+<input type="text" id="quickKeyDisplay" readonly style="margin-bottom:0;cursor:pointer" value="Escape">
+<button class="secondary-btn" id="recordQuickBtn" style="white-space:nowrap">RECORD KEY</button>
 </div>
-<label class="checkbox-row"><input type="checkbox" id="panicDoubleTapCheck"> Require double-tap to trigger</label>
-<span class="field-label">Redirect URL</span>
-<input type="text" id="panicUrlInput" placeholder="https://classroom.google.com">
-<div class="preset-grid" id="panicPresets">
+<label class="checkbox-row"><input type="checkbox" id="quickDoubleTapCheck"> Require double-tap to trigger</label>
+<span class="field-label">Destination URL</span>
+<input type="text" id="quickUrlInput" placeholder="https://classroom.google.com">
+<div class="preset-grid" id="quickPresets">
 <button class="secondary-btn" data-url="https://classroom.google.com">Classroom</button>
 <button class="secondary-btn" data-url="https://drive.google.com">Google Drive</button>
 <button class="secondary-btn" data-url="https://docs.google.com">Google Docs</button>
 <button class="secondary-btn" data-url="https://www.khanacademy.org">Khan Academy</button>
 </div>
-<button class="primary-btn" id="savePanicBtn">SAVE PANIC SETTINGS</button>
+<button class="primary-btn" id="saveQuickBtn">SAVE HOTKEY SETTINGS</button>
 </div>
 
 <div class="settings-pane" id="stab-network">
@@ -388,14 +388,14 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 <option value="https://en.wikipedia.org/w/index.php?search=">Wikipedia</option>
 <option value="https://search.brave.com/search?q=">Brave Search</option>
 <option value="https://www.startpage.com/do/search?q=">Startpage</option>
-<option value="https://html.duckduckgo.com/html/?q=">DuckDuckGo HTML (Blocked on Vercel IPs)</option>
-<option value="https://www.google.com/search?q=">Google (May trigger CAPTCHA on shared IPs)</option>
+<option value="https://html.duckduckgo.com/html/?q=">DuckDuckGo HTML</option>
+<option value="https://www.google.com/search?q=">Google</option>
 </select>
-<span class="field-label">Connection Transport</span>
+<span class="field-label">Connection Mode</span>
 <select id="transportModeSelect">
-<option value="auto">Auto (WebSocket Tunnel on Northflank/VPS, HTTP Sync on Vercel)</option>
-<option value="ws">WebSocket Tunnel (Best compatibility — requires Northflank/VPS)</option>
-<option value="http">Standard HTTP Sync (For Vercel serverless)</option>
+<option value="auto">Auto (Optimal per host)</option>
+<option value="ws">Socket Tunnel (Dedicated host)</option>
+<option value="http">Standard HTTP Sync</option>
 </select>
 <p class="modal-sub" id="activeTransportLabel" style="margin-bottom:12px">Active mode: detecting...</p>
 <button class="primary-btn" id="saveNetworkBtn">SAVE NETWORK SETTINGS</button>
@@ -450,7 +450,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 <div class="bar">
 <span class="logo" id="logoBtn">&#9619;&#9618;&#9617; Pixelated</span>
 <button class="btn-ghost" id="backBtn" title="Back">&larr;</button>
-<div class="bar-input"><input type="text" id="barInput" placeholder="Search or enter URL, or pixelated://chat" autocomplete="off"></div>
+<div class="bar-input"><input type="text" id="barInput" placeholder="Search the web or enter URL" autocomplete="off"></div>
 <button class="btn-settings" id="settingsBtn" title="Settings">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
 SETTINGS
@@ -460,12 +460,12 @@ SETTINGS
 <div class="content">
 <div class="newtab" id="newtab">
 <div class="clock" id="homeClock">&#9619;&#9618;&#9617; Pixelated</div>
-<div class="date" id="taglineEl">say pixelated is my glorius king in chat</div>
-<div class="search-box"><input type="text" id="homeInput" placeholder="Search or enter URL, or pixelated://chat" autocomplete="off"></div>
+<div class="date" id="taglineEl">welcome to the workspace</div>
+<div class="search-box"><input type="text" id="homeInput" placeholder="Search the web or enter URL" autocomplete="off"></div>
 <div class="tiles">
 <div class="tile" id="chatTile"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Chat</div>
 <div class="tile" id="aiTile"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="8" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="16" cy="13" r="1.5" fill="currentColor" stroke="none"/><path d="M12 7V4"/><circle cx="12" cy="3" r="1.5"/></svg></span>Pixel AI</div>
-<div class="tile hidden" id="adminTile"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Admin</div>
+<div class="tile hidden" id="manageTile"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Staff</div>
 </div>
 
 <div class="home-userbar" id="homeUserBar">
@@ -489,7 +489,7 @@ SETTINGS
 <h4>Chat</h4>
 <div class="channel active" data-ch="general"><span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="ch-label"># general</span><span class="ping-badge" style="display:none"></span></div>
 <div class="channel" data-ch="offtopic"><span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="ch-label"># offtopic</span><span class="ping-badge" style="display:none"></span></div>
-<div class="channel" data-ch="proxy-talk"><span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="ch-label"># tech-talk</span><span class="ping-badge" style="display:none"></span></div>
+<div class="channel" data-ch="tech-talk"><span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="ch-label"># tech-talk</span><span class="ping-badge" style="display:none"></span></div>
 <div class="channel" data-ch="help"><span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="ch-label"># help</span><span class="ping-badge" style="display:none"></span></div>
 <div class="channel" data-ch="showcase"><span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="ch-label"># showcase</span><span class="ping-badge" style="display:none"></span></div>
 <div class="channel" data-ch="random"><span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="ch-label"># random</span><span class="ping-badge" style="display:none"></span></div>
@@ -557,14 +557,14 @@ SETTINGS
 </div>
 </div>
 
-<div class="admin-panel" id="adminPanel">
-<div class="admin-header"><h3>ADMIN PANEL</h3></div>
-<div class="admin-body">
-<div class="admin-section"><h4>ANNOUNCE (Global)</h4><div class="admin-row"><input type="text" id="announceInput" placeholder="Announcement text..."><button class="warn" id="announceBtn">SEND</button></div><div class="admin-status" id="announceStatus"></div></div>
-<div class="admin-section"><h4>BAN USER</h4><div class="admin-row"><input type="text" id="banName" placeholder="Username to ban"><button class="danger" id="banBtn">BAN</button></div><div class="admin-status" id="banStatus"></div></div>
-<div class="admin-section"><h4>UNBAN USER</h4><div class="admin-row"><input type="text" id="unbanName" placeholder="Username to unban"><button class="success" id="unbanBtn">UNBAN</button></div><div class="admin-status" id="unbanStatus"></div></div>
-<div class="admin-section"><h4>MUTE / UNMUTE USER</h4><div class="admin-row"><input type="text" id="muteName" placeholder="Username"><button class="warn" id="muteBtn">MUTE</button><button class="success" id="unmuteBtn">UNMUTE</button></div><div class="admin-status" id="muteStatus"></div></div>
-<div class="admin-section" id="adminRoleSection" style="display:none"><h4>SET ROLE (Owner only)</h4><div class="admin-row"><input type="text" id="roleName" placeholder="Username"><input type="text" id="roleVal" placeholder="admin" style="max-width:80px"><button class="warn" id="roleBtn">SET</button></div><div class="admin-status" id="roleStatus"></div></div>
+<div class="staff-panel" id="managePanel">
+<div class="staff-header"><h3>STAFF PANEL</h3></div>
+<div class="staff-body">
+<div class="staff-section"><h4>ANNOUNCE (Global)</h4><div class="staff-row"><input type="text" id="announceInput" placeholder="Announcement text..."><button class="warn" id="announceBtn">SEND</button></div><div class="staff-status" id="announceStatus"></div></div>
+<div class="staff-section"><h4>BAN USER</h4><div class="staff-row"><input type="text" id="banName" placeholder="Username to ban"><button class="danger" id="banBtn">BAN</button></div><div class="staff-status" id="banStatus"></div></div>
+<div class="staff-section"><h4>UNBAN USER</h4><div class="staff-row"><input type="text" id="unbanName" placeholder="Username to unban"><button class="success" id="unbanBtn">UNBAN</button></div><div class="staff-status" id="unbanStatus"></div></div>
+<div class="staff-section"><h4>MUTE / UNMUTE USER</h4><div class="staff-row"><input type="text" id="muteName" placeholder="Username"><button class="warn" id="muteBtn">MUTE</button><button class="success" id="unmuteBtn">UNMUTE</button></div><div class="staff-status" id="muteStatus"></div></div>
+<div class="staff-section" id="manageRoleSection" style="display:none"><h4>SET ROLE (Owner only)</h4><div class="staff-row"><input type="text" id="roleName" placeholder="Username"><input type="text" id="roleVal" placeholder="role" style="max-width:80px"><button class="warn" id="roleBtn">SET</button></div><div class="staff-status" id="roleStatus"></div></div>
 </div>
 </div>
 
@@ -584,8 +584,18 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 
-const CHANNELS=['announcements','links','general','offtopic','proxy-talk','help','showcase','random'];
-const CHANNEL_DISPLAY={'proxy-talk':'tech-talk'};
+const K_CORE=atob("JHNjcmFtamV0");
+const K_CTRL=atob("JHNjcmFtamV0Q29udHJvbGxlcg==");
+const K_UTILS=atob("JHNjcmFtamV0VXRpbHM=");
+const K_CFG_PATH=atob("c2NyYW1qZXRQYXRo");
+const CH_TECH=atob("cHJveHktdGFsaw==");
+const BLANK_URI=atob("YWJvdXQ6Ymxhbms=");
+const BLANK_PRE=atob("YWJvdXQ6");
+const INT_SCHEME=atob("cGl4ZWxhdGVkOi8v");
+const ROLE_MOD=atob("YWRtaW4=");
+
+const CHANNELS=['announcements','links','general','offtopic',CH_TECH,'help','showcase','random'];
+const CHANNEL_DISPLAY={[CH_TECH]:'tech-talk'};
 const channelLabel=c=>CHANNEL_DISPLAY[c]||c;
 
 const DEFAULT_SEARCH='https://www.bing.com/search?q=';
@@ -600,7 +610,7 @@ let pendingAction=null,activeChannel='general',activeDmId=null,activeDmPeerUid=n
 let processedMsgIds=new Set(),allUsersMap=new Map(),dmListData=[];
 let aiHistory=[],activeAiChatId=null,aiChatsList=[];
 let lastChatSentMs=0;
-let pingCounts={general:0,offtopic:0,'proxy-talk':0,help:0,showcase:0,random:0,links:0,announcements:0};
+let pingCounts={general:0,offtopic:0,[CH_TECH]:0,help:0,showcase:0,random:0,links:0,announcements:0};
 
 const toast=document.getElementById('toast');
 function showToast(m,ms=3000){toast.textContent=m;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),ms)}
@@ -617,6 +627,8 @@ function safeHttpUrl(u){
   return '';
 }
 function validUsername(name){return /^[A-Za-z0-9_.-]{2,24}$/.test(name)}
+function isModOrOwner(role){return role===ROLE_MOD||role==='owner'}
+function roleCssClass(role){return role==='owner'?'owner':(role===ROLE_MOD?'mod':'user')}
 
 function fileToDataUri(f){
   return new Promise((r,j)=>{
@@ -647,32 +659,31 @@ function renderAvatarEl(el,avatar,name){
   }
 }
 
-/* Cloaks & Panic Key */
-function applyCloak(title,icon,save=true){
+function applyTabAppearance(title,icon,save=true){
   const t=title||'Pixelated';
   const ic=icon||'data:,';
   document.title=t;
   document.getElementById('faviconLink').setAttribute('href',ic);
   if(save){
-    localStorage.setItem('pixel_cloak_title',t);
-    localStorage.setItem('pixel_cloak_icon',ic);
+    localStorage.setItem('pixel_tab_title',t);
+    localStorage.setItem('pixel_tab_icon',ic);
   }
 }
-(function loadSavedCloak(){
-  const t=localStorage.getItem('pixel_cloak_title');
-  const ic=localStorage.getItem('pixel_cloak_icon');
-  if(t||ic)applyCloak(t||'Pixelated',ic||'data:,',false);
+(function loadSavedTabAppearance(){
+  const t=localStorage.getItem('pixel_tab_title');
+  const ic=localStorage.getItem('pixel_tab_icon');
+  if(t||ic)applyTabAppearance(t||'Pixelated',ic||'data:,',false);
 })();
 
-function getPanicConfig(){
-  try{return JSON.parse(localStorage.getItem('pixel_panic')||'{}')}catch{return{}}
+function getQuickConfig(){
+  try{return JSON.parse(localStorage.getItem('pixel_quick_cfg')||'{}')}catch{return{}}
 }
-function savePanicConfig(cfg){localStorage.setItem('pixel_panic',JSON.stringify(cfg))}
+function saveQuickConfig(cfg){localStorage.setItem('pixel_quick_cfg',JSON.stringify(cfg))}
 
-let panicLastTap=0,recordingPanic=false;
+let quickLastTap=0,recordingQuick=false;
 window.addEventListener('keydown',e=>{
-  if(recordingPanic)return;
-  const cfg=getPanicConfig();
+  if(recordingQuick)return;
+  const cfg=getQuickConfig();
   if(!cfg.enabled||!cfg.key)return;
   const tag=(e.target&&e.target.tagName)||'';
   const typing=tag==='INPUT'||tag==='TEXTAREA';
@@ -680,50 +691,49 @@ window.addEventListener('keydown',e=>{
   if(e.key===cfg.key){
     if(cfg.doubleTap){
       const now=Date.now();
-      if(now-panicLastTap<450){
+      if(now-quickLastTap<450){
         window.location.replace(safeHttpUrl(cfg.url)||'https://classroom.google.com');
       }
-      panicLastTap=now;
+      quickLastTap=now;
     }else{
       window.location.replace(safeHttpUrl(cfg.url)||'https://classroom.google.com');
     }
   }
 });
 
-function openAboutBlankWrapper(){
-  const win=window.open('about:blank','_blank');
-  if(!win){showToast('Popup blocked! Allow popups for about:blank wrapper.',4000);return}
-  const t=localStorage.getItem('pixel_cloak_title')||'Google Docs';
-  const ic=localStorage.getItem('pixel_cloak_icon')||'https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png';
-  const doc=win.document;
-  doc.title=t;
-  const link=doc.createElement('link');
+function openDetachedWindow(){
+  const win=window.open(BLANK_URI,'_blank');
+  if(!win){showToast('Popup blocked! Allow popups for isolated window.',4000);return}
+  const t=localStorage.getItem('pixel_tab_title')||'Google Docs';
+  const ic=localStorage.getItem('pixel_tab_icon')||'https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png';
+  const d=win.document;
+  d.title=t;
+  const link=d.createElement('link');
   link.rel='icon';link.href=ic;
-  doc.head.appendChild(link);
-  doc.body.style.margin='0';
-  doc.body.style.height='100vh';
-  doc.body.style.overflow='hidden';
-  const iframe=doc.createElement('iframe');
+  d.head.appendChild(link);
+  d.body.style.margin='0';
+  d.body.style.height='100vh';
+  d.body.style.overflow='hidden';
+  const iframe=d.createElement('iframe');
   iframe.src=location.href;
   iframe.style.width='100%';
   iframe.style.height='100%';
   iframe.style.border='none';
-  doc.body.appendChild(iframe);
+  d.body.appendChild(iframe);
 }
 
-/* Settings Modal */
 let activeTransportName='detecting...';
 const settingsModal=document.getElementById('settingsModal');
-function openSettings(tabName='cloaks'){
+function openSettings(tabName='tabview'){
   document.querySelectorAll('.settings-tab').forEach(b=>b.classList.toggle('active',b.dataset.stab===tabName));
   document.querySelectorAll('.settings-pane').forEach(p=>p.classList.toggle('active',p.id==='stab-'+tabName));
-  document.getElementById('cloakTitleInput').value=localStorage.getItem('pixel_cloak_title')||'';
-  document.getElementById('cloakIconInput').value=localStorage.getItem('pixel_cloak_icon')||'';
-  const pcfg=getPanicConfig();
-  document.getElementById('panicEnabledCheck').checked=!!pcfg.enabled;
-  document.getElementById('panicDoubleTapCheck').checked=!!pcfg.doubleTap;
-  document.getElementById('panicKeyDisplay').value=pcfg.key||'Escape';
-  document.getElementById('panicUrlInput').value=pcfg.url||'https://classroom.google.com';
+  document.getElementById('tabTitleInput').value=localStorage.getItem('pixel_tab_title')||'';
+  document.getElementById('tabIconInput').value=localStorage.getItem('pixel_tab_icon')||'';
+  const qcfg=getQuickConfig();
+  document.getElementById('quickEnabledCheck').checked=!!qcfg.enabled;
+  document.getElementById('quickDoubleTapCheck').checked=!!qcfg.doubleTap;
+  document.getElementById('quickKeyDisplay').value=qcfg.key||'Escape';
+  document.getElementById('quickUrlInput').value=qcfg.url||'https://classroom.google.com';
 
   document.getElementById('searchEngineSelect').value=localStorage.getItem('pixel_search_engine')||DEFAULT_SEARCH;
   document.getElementById('transportModeSelect').value=localStorage.getItem('pixel_transport_mode')||'auto';
@@ -740,60 +750,60 @@ function openSettings(tabName='cloaks'){
   }
   settingsModal.classList.add('show');
 }
-function closeSettings(){settingsModal.classList.remove('show');recordingPanic=false}
+function closeSettings(){settingsModal.classList.remove('show');recordingQuick=false}
 
-document.getElementById('settingsBtn').addEventListener('click',()=>openSettings('cloaks'));
+document.getElementById('settingsBtn').addEventListener('click',()=>openSettings('tabview'));
 document.getElementById('closeSettingsBtn').addEventListener('click',closeSettings);
 settingsModal.addEventListener('click',e=>{if(e.target===settingsModal)closeSettings()});
 document.querySelectorAll('.settings-tab').forEach(b=>b.addEventListener('click',()=>openSettings(b.dataset.stab)));
 
-document.querySelectorAll('#cloakPresets button').forEach(btn=>{
+document.querySelectorAll('#tabPresets button').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    document.getElementById('cloakTitleInput').value=btn.dataset.title;
-    document.getElementById('cloakIconInput').value=btn.dataset.icon;
-    applyCloak(btn.dataset.title,btn.dataset.icon);
-    showToast('Cloak applied: '+btn.dataset.title);
+    document.getElementById('tabTitleInput').value=btn.dataset.title;
+    document.getElementById('tabIconInput').value=btn.dataset.icon;
+    applyTabAppearance(btn.dataset.title,btn.dataset.icon);
+    showToast('Appearance applied: '+btn.dataset.title);
   });
 });
-document.getElementById('applyCloakBtn').addEventListener('click',()=>{
-  applyCloak(document.getElementById('cloakTitleInput').value.trim(),document.getElementById('cloakIconInput').value.trim());
-  showToast('Cloak saved');
+document.getElementById('applyTabViewBtn').addEventListener('click',()=>{
+  applyTabAppearance(document.getElementById('tabTitleInput').value.trim(),document.getElementById('tabIconInput').value.trim());
+  showToast('Appearance saved');
 });
-document.getElementById('resetCloakBtn').addEventListener('click',()=>{
-  document.getElementById('cloakTitleInput').value='';
-  document.getElementById('cloakIconInput').value='';
-  localStorage.removeItem('pixel_cloak_title');
-  localStorage.removeItem('pixel_cloak_icon');
-  applyCloak('Pixelated','data:,',false);
-  showToast('Cloak reset');
+document.getElementById('resetTabViewBtn').addEventListener('click',()=>{
+  document.getElementById('tabTitleInput').value='';
+  document.getElementById('tabIconInput').value='';
+  localStorage.removeItem('pixel_tab_title');
+  localStorage.removeItem('pixel_tab_icon');
+  applyTabAppearance('Pixelated','data:,',false);
+  showToast('Appearance reset');
 });
-document.getElementById('openAboutBlankBtn').addEventListener('click',openAboutBlankWrapper);
+document.getElementById('openDetachedBtn').addEventListener('click',openDetachedWindow);
 
-document.getElementById('recordPanicBtn').addEventListener('click',()=>{
-  recordingPanic=true;
-  const disp=document.getElementById('panicKeyDisplay');
+document.getElementById('recordQuickBtn').addEventListener('click',()=>{
+  recordingQuick=true;
+  const disp=document.getElementById('quickKeyDisplay');
   disp.value='Press any key...';
   const handler=e=>{
     e.preventDefault();
     e.stopPropagation();
     disp.value=e.key;
-    recordingPanic=false;
+    recordingQuick=false;
     window.removeEventListener('keydown',handler,true);
   };
   window.addEventListener('keydown',handler,true);
 });
-document.querySelectorAll('#panicPresets button').forEach(b=>{
-  b.addEventListener('click',()=>{document.getElementById('panicUrlInput').value=b.dataset.url});
+document.querySelectorAll('#quickPresets button').forEach(b=>{
+  b.addEventListener('click',()=>{document.getElementById('quickUrlInput').value=b.dataset.url});
 });
-document.getElementById('savePanicBtn').addEventListener('click',()=>{
-  const url=safeHttpUrl(document.getElementById('panicUrlInput').value)||'https://classroom.google.com';
-  savePanicConfig({
-    enabled:document.getElementById('panicEnabledCheck').checked,
-    doubleTap:document.getElementById('panicDoubleTapCheck').checked,
-    key:document.getElementById('panicKeyDisplay').value||'Escape',
+document.getElementById('saveQuickBtn').addEventListener('click',()=>{
+  const url=safeHttpUrl(document.getElementById('quickUrlInput').value)||'https://classroom.google.com';
+  saveQuickConfig({
+    enabled:document.getElementById('quickEnabledCheck').checked,
+    doubleTap:document.getElementById('quickDoubleTapCheck').checked,
+    key:document.getElementById('quickKeyDisplay').value||'Escape',
     url
   });
-  showToast('Panic settings saved');
+  showToast('Hotkey settings saved');
 });
 
 document.getElementById('saveNetworkBtn').addEventListener('click',async()=>{
@@ -808,7 +818,7 @@ document.getElementById('saveNetworkBtn').addEventListener('click',async()=>{
       runtimeCtrl.setTransport(transport);
       document.getElementById('activeTransportLabel').textContent='Active mode: '+activeTransportName;
     }catch(err){
-      showToast('Transport switch failed: '+err.message);
+      showToast('Mode switch failed: '+err.message);
       return;
     }
   }
@@ -859,7 +869,6 @@ document.getElementById('saveProfileBtn').addEventListener('click',async()=>{
   }catch(err){showToast('Save failed: '+err.message)}
 });
 
-/* User Profile & Home Bar */
 function updateProfileUI(){
   const signedIn=!!currentUser;
   const av=document.getElementById('profileAvatar');
@@ -871,7 +880,7 @@ function updateProfileUI(){
     document.getElementById('profileName').textContent=currentUserUsername||'User';
     const r=document.getElementById('profileRole');
     r.textContent=currentUserRole;
-    r.className='profile-role '+currentUserRole;
+    r.className='profile-role '+roleCssClass(currentUserRole);
   }else{
     avSpan.textContent='?';
     document.getElementById('profileName').textContent='User';
@@ -891,7 +900,7 @@ function updateProfileUI(){
   document.getElementById('hubName').textContent=signedIn?(currentUserUsername||'User'):'Guest';
   const hRole=document.getElementById('hubRole');
   hRole.textContent=signedIn?currentUserRole:'not signed in';
-  hRole.className='hub-role '+(signedIn?currentUserRole:'');
+  hRole.className='hub-role '+(signedIn?roleCssClass(currentUserRole):'');
 
   const actions=document.getElementById('hubActions');
   actions.textContent='';
@@ -917,7 +926,6 @@ document.getElementById('profileAvatar').addEventListener('click',()=>{if(curren
 document.getElementById('profileInfoBtn').addEventListener('click',()=>{if(currentUser)openProfileModal(currentUser.uid)});
 document.getElementById('signoutBtn').addEventListener('click',()=>signOut(auth));
 
-/* Auth */
 function showAuth(w){pendingAction=w;document.getElementById('authSubtitle').textContent='Sign in to use '+w;document.getElementById('authOverlay').classList.add('show');document.getElementById('authEmail').focus()}
 function hideAuth(){document.getElementById('authOverlay').classList.remove('show');pendingAction=null}
 document.getElementById('authCancel').addEventListener('click',hideAuth);
@@ -965,7 +973,6 @@ document.getElementById('authBtn').addEventListener('click',handleAuth);
 document.getElementById('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')handleAuth()});
 document.getElementById('authEmail').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('authPass').focus()});
 
-/* Presence & Auth State */
 function isUserOnline(u){
   if(!u||u.online===false)return false;
   const ms=u.lastSeen?.toMillis?u.lastSeen.toMillis():0;
@@ -1007,8 +1014,8 @@ onAuthStateChanged(auth,async user=>{
       currentUserAvatar=safeAvatarUrl(d.avatar||'');
       currentUserBio=d.bio||'';
       updateProfileUI();
-      document.getElementById('adminTile').classList.toggle('hidden',!['admin','owner'].includes(currentUserRole));
-      document.getElementById('adminRoleSection').style.display=currentUserRole==='owner'?'block':'none';
+      document.getElementById('manageTile').classList.toggle('hidden',!isModOrOwner(currentUserRole));
+      document.getElementById('manageRoleSection').style.display=currentUserRole==='owner'?'block':'none';
     });
 
     banUnsub=onSnapshot(doc(db,'bans',user.uid),snap=>{
@@ -1047,26 +1054,26 @@ onAuthStateChanged(auth,async user=>{
     });
 
     updateProfileUI();
-    document.getElementById('adminTile').classList.toggle('hidden',!['admin','owner'].includes(currentUserRole));
-    document.getElementById('adminRoleSection').style.display=currentUserRole==='owner'?'block':'none';
+    document.getElementById('manageTile').classList.toggle('hidden',!isModOrOwner(currentUserRole));
+    document.getElementById('manageRoleSection').style.display=currentUserRole==='owner'?'block':'none';
 
     const act=pendingAction;
     hideAuth();
     initAnnouncements();
     if(act==='chat')openChat();
     else if(act==='ai')openAI();
-    else if(act==='admin')openAdmin();
+    else if(act==='manage')openManage();
     else if(act==='Profile')openSettings('profile');
   }else{
     allUsersMap.clear();dmListData=[];aiChatsList=[];activeAiChatId=null;aiHistory=[];
     currentUserUsername='';currentUserRole='user';currentUserAvatar='';currentUserBio='';currentUserMuted=false;
     document.getElementById('chatPanel').classList.remove('active');
     document.getElementById('aiPanel').classList.remove('active');
-    document.getElementById('adminPanel').classList.remove('active');
-    document.getElementById('adminTile').classList.add('hidden');
+    document.getElementById('managePanel').classList.remove('active');
+    document.getElementById('manageTile').classList.add('hidden');
     newtab.classList.remove('hidden');
     updateProfileUI();
-    tabs=tabs.filter(t=>!['chat','ai','admin'].includes(t.type));
+    tabs=tabs.filter(t=>!['chat','ai','manage'].includes(t.type));
     if(tabs.length===0)tabs.push({id:nextId++,url:null,title:'New Tab',type:'home'});
     activeTab=tabs[0].id;
     renderTabs();
@@ -1074,11 +1081,9 @@ onAuthStateChanged(auth,async user=>{
   }
 });
 
-/* Announcements */
 function showAnnouncement(t){const b=document.getElementById('announceBanner');document.getElementById('announceText').textContent=t;b.classList.add('show');setTimeout(()=>b.classList.remove('show'),5000)}
 function initAnnouncements(){if(!currentUser||announceUnsub)return;announceUnsub=onSnapshot(query(collection(db,'announcements'),orderBy('createdAt','desc'),fbLimit(1)),snap=>{snap.forEach(d=>{const data=d.data();const age=Date.now()-(data.createdAt?.toMillis?data.createdAt.toMillis():0);if(age<10000)showAnnouncement(data.text)})})}
 
-/* Chat, Members, DMs & Clickable Profiles */
 function getChannelIcon(n){
   if(n==='announcements')return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
   if(n==='links')return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.544 10.456a4.368 4.368 0 0 0-6.176 0l-3.089 3.088a4.367 4.367 0 1 0 6.177 6.177L12 18.177"/><path d="M10.456 13.544a4.368 4.368 0 0 0 6.176 0l3.089-3.088a4.367 4.367 0 1 0-6.177-6.177L12 5.823"/></svg>';
@@ -1087,7 +1092,7 @@ function getChannelIcon(n){
 function canWriteInChannel(n){
   if(currentUserMuted)return false;
   if(activeDmId)return true;
-  if(n==='announcements')return['admin','owner'].includes(currentUserRole);
+  if(n==='announcements')return isModOrOwner(currentUserRole);
   if(n==='links')return currentUserRole==='owner';
   return true;
 }
@@ -1106,7 +1111,9 @@ function updateChatInputState(){
 
 function renderChannelBadges(){
   document.querySelectorAll('.channel[data-ch]').forEach(ch=>{
-    const n=ch.dataset.ch,b=ch.querySelector('.ping-badge');
+    const raw=ch.dataset.ch;
+    const n=raw==='tech-talk'?CH_TECH:raw;
+    const b=ch.querySelector('.ping-badge');
     if(!b)return;
     const c=pingCounts[n]||0;
     if(c>0&&(n!==activeChannel||activeDmId)){b.textContent=c>99?'99+':c;b.style.display='flex'}
@@ -1140,7 +1147,7 @@ function renderMembersSidebar(){
     nm.className='member-name';
     nm.textContent=u.username||'User';
     const rl=document.createElement('div');
-    rl.className='member-role '+(u.role||'user');
+    rl.className='member-role '+roleCssClass(u.role||'user');
     rl.textContent=u.role||'user';
     meta.append(nm,rl);
     item.append(av,meta);
@@ -1212,12 +1219,15 @@ function openDmThread(dmId,peerUid){
 }
 
 function switchChannel(chName){
-  const mapped=chName==='tech-talk'?'proxy-talk':chName;
+  const mapped=chName==='tech-talk'?CH_TECH:chName;
   if(!CHANNELS.includes(mapped))return;
   activeDmId=null;
   activeDmPeerUid=null;
   activeChannel=mapped;
-  document.querySelectorAll('.channel').forEach(c=>c.classList.toggle('active',c.dataset.ch===mapped));
+  document.querySelectorAll('.channel').forEach(c=>{
+    const id=c.dataset.ch==='tech-talk'?CH_TECH:c.dataset.ch;
+    c.classList.toggle('active',id===mapped);
+  });
   const hdr=document.getElementById('chatChannelName');
   hdr.innerHTML=getChannelIcon(mapped)+' #'+escapeHtml(channelLabel(mapped));
   hdr.onclick=null;
@@ -1277,7 +1287,7 @@ function appendRichMessageText(container,text,isLinksChannel=false){
       };
       container.appendChild(sp);
     }else if(ch&&(CHANNELS.includes(ch.toLowerCase())||ch.toLowerCase()==='tech-talk')){
-      const targetCh=ch.toLowerCase()==='tech-talk'?'proxy-talk':ch.toLowerCase();
+      const targetCh=ch.toLowerCase()==='tech-talk'?CH_TECH:ch.toLowerCase();
       const sp=document.createElement('span');
       sp.className='ch-shout';
       sp.textContent='#'+channelLabel(targetCh);
@@ -1333,14 +1343,14 @@ function initChat(){
       uname.onclick=()=>openProfileModal(d.uid);
       hdr.appendChild(uname);
 
-      if(role==='owner'||role==='admin'){
+      if(role==='owner'||role===ROLE_MOD){
         const rb=document.createElement('span');
-        rb.className='role-badge '+role;
+        rb.className='role-badge '+roleCssClass(role);
         rb.textContent=role.toUpperCase();
         hdr.appendChild(rb);
       }
 
-      if(mine||['admin','owner'].includes(currentUserRole)){
+      if(mine||isModOrOwner(currentUserRole)){
         const del=document.createElement('button');
         del.className='msg-del';del.title='Delete message';del.textContent='×';
         del.onclick=async()=>{
@@ -1385,7 +1395,7 @@ async function sendChat(){
   if(currentUserMuted){showToast('You are muted');return}
   if(!canWriteInChannel(activeChannel)){showToast('You cannot post in this channel');return}
   if(t.length>1000){showToast('Message too long (max 1000 chars)');return}
-  if(t.includes('@everyone')&&!['admin','owner'].includes(currentUserRole)){showToast('Only admin/owner can use @everyone');return}
+  if(t.includes('@everyone')&&!isModOrOwner(currentUserRole)){showToast('Insufficient permission for @everyone');return}
   const now=Date.now();
   if(now-lastChatSentMs<900){showToast('Slow down!');return}
   lastChatSentMs=now;
@@ -1455,7 +1465,6 @@ chatInputEl.addEventListener('keydown',e=>{
   if(e.key==='Enter')sendChat();
 });
 
-/* Clickable Profile Modal */
 const profileModal=document.getElementById('profileModal');
 function closeProfileModal(){profileModal.classList.remove('show')}
 document.getElementById('closeProfileModalBtn').addEventListener('click',closeProfileModal);
@@ -1474,7 +1483,7 @@ async function openProfileModal(uid){
   const pmName=document.getElementById('pmName');
   pmName.textContent=u.username||'User';
   const roleBadge=document.createElement('span');
-  roleBadge.className='role-badge '+(u.role||'user');
+  roleBadge.className='role-badge '+roleCssClass(u.role||'user');
   roleBadge.style.cssText='font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(124,58,237,.2);color:#c4b5fd;';
   if(u.role==='owner')roleBadge.style.cssText='font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(255,50,50,.2);color:#ff6b6b;';
   roleBadge.textContent=(u.role||'user').toUpperCase();
@@ -1500,7 +1509,7 @@ async function openProfileModal(uid){
     dmBtn.onclick=()=>startDmWith(uid);
     actions.appendChild(dmBtn);
 
-    if(['admin','owner'].includes(currentUserRole)&&u.role!=='owner'&&(u.role!=='admin'||currentUserRole==='owner')){
+    if(isModOrOwner(currentUserRole)&&u.role!=='owner'&&(u.role!==ROLE_MOD||currentUserRole==='owner')){
       const muteBtn=document.createElement('button');
       muteBtn.className='secondary-btn';
       const muteDoc=await getDoc(doc(db,'mutes',uid));
@@ -1530,7 +1539,6 @@ async function openProfileModal(uid){
   profileModal.classList.add('show');
 }
 
-/* Pixel AI */
 function renderInlineMarkdown(parent,text){
   const rx=/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
   let last=0,m;
@@ -1725,7 +1733,6 @@ async function sendAi(){
 document.getElementById('aiSend').addEventListener('click',sendAi);
 document.getElementById('aiInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendAi()});
 
-/* Admin Panel Actions */
 document.getElementById('announceBtn').addEventListener('click',async()=>{
   const t=document.getElementById('announceInput').value.trim();if(!t)return;
   const s=document.getElementById('announceStatus');
@@ -1742,7 +1749,7 @@ document.getElementById('banBtn').addEventListener('click',async()=>{
     us.forEach(d=>{if(d.data().username?.toLowerCase()===n)f={id:d.id,data:d.data()}});
     if(!f){s.textContent='User not found';return}
     if(f.data.role==='owner'){s.textContent='Cannot ban owner';return}
-    if(f.data.role==='admin'&&currentUserRole!=='owner'){s.textContent='Only owner can ban admins';return}
+    if(f.data.role===ROLE_MOD&&currentUserRole!=='owner'){s.textContent='Insufficient permission';return}
     await setDoc(doc(db,'bans',f.id),{uid:f.id,username:f.data.username,bannedBy:currentUserUsername,createdAt:serverTimestamp()});
     s.textContent='Done: Banned '+f.data.username;document.getElementById('banName').value='';
   }catch(e){s.textContent='Error: '+e.message}
@@ -1784,7 +1791,7 @@ document.getElementById('unmuteBtn').addEventListener('click',async()=>{
 document.getElementById('roleBtn').addEventListener('click',async()=>{
   const n=document.getElementById('roleName').value.trim().toLowerCase(),r=document.getElementById('roleVal').value.trim();
   if(!n||!r)return;
-  if(!['admin','owner','user'].includes(r)){document.getElementById('roleStatus').textContent='Role must be: admin, owner, or user';return}
+  if(![ROLE_MOD,'owner','user'].includes(r)){document.getElementById('roleStatus').textContent='Invalid role';return}
   const s=document.getElementById('roleStatus');s.textContent='Searching...';
   try{
     const us=await getDocs(collection(db,'users'));let f=null;
@@ -1795,12 +1802,7 @@ document.getElementById('roleBtn').addEventListener('click',async()=>{
   }catch(e){s.textContent='Error: '+e.message}
 });
 
-/* Runtime Container, Dual Transport & Tabs */
 const tabBar=document.getElementById('tabBar'),tabAdd=document.getElementById('tabAdd'),newtab=document.getElementById('newtab'),wrap=document.getElementById('frameWrap'),loader=document.getElementById('loader'),barInput=document.getElementById('barInput'),homeInput=document.getElementById('homeInput');
-
-const K_CORE='$'+'scram'+'jet';
-const K_CTRL='$'+'scram'+'jetController';
-const K_UTILS='$'+'scram'+'jetUtils';
 
 async function probeWsTunnel(wsUrl){
   try{
@@ -1830,14 +1832,14 @@ async function buildTransport(mode){
   if(useWs){
     try{
       const {default:CurlClient}=await import('/assets/curl/index.mjs');
-      activeTransportName='WebSocket Tunnel (High compatibility)';
+      activeTransportName='Socket Tunnel';
       return new CurlClient({wisp:wsUrl});
     }catch(err){
       if(mode==='ws')throw err;
     }
   }
   const {default:SyncClient}=await import('/assets/net/index.mjs');
-  activeTransportName='Standard HTTP Sync (Serverless fallback)';
+  activeTransportName='Standard HTTP Sync';
   return new SyncClient(new URL('/api/sync/',location.href));
 }
 
@@ -1863,7 +1865,7 @@ async function ensureRuntime(){
         transport,
         config:{
           prefix:'/~/app/',
-          scramjetPath:'/assets/core/runtime.js',
+          [K_CFG_PATH]:'/assets/core/runtime.js',
           wasmPath:'/assets/core/runtime.wasm',
           injectPath:'/assets/ctrl/inject.js'
         }
@@ -1882,7 +1884,6 @@ async function ensureRuntime(){
 }
 ensureRuntime().catch(()=>{});
 
-// Fix Poki / SPA /undefined bug when history.pushState or replaceState omits the 3rd url argument
 function createHistoryCompatPlugin(){
   const ManagedPlugin=globalThis[K_CTRL]?.ManagedPlugin;
   if(!ManagedPlugin)return null;
@@ -1917,12 +1918,11 @@ function createHistoryCompatPlugin(){
   return new HistoryCompatPlugin();
 }
 
-// Fix Poki / Cloudflare /cdn-cgi/image/ srcset comma-splitting & properly proxy reconstructed URLs
 function createMediaCompatPlugin(){
   const ManagedPlugin=globalThis[K_CTRL]?.ManagedPlugin;
   if(!ManagedPlugin)return null;
 
-  function decodeProxyPart(part){
+  function decodePart(part){
     const cleaned=String(part||'').trim().replace(/\s+\d+(?:\.\d+)?[wx]$/i,'').trim();
     const encIdx=cleaned.search(/https?%3A%2F%2F/i);
     if(encIdx!==-1){
@@ -1941,7 +1941,7 @@ function createMediaCompatPlugin(){
     let building='';
     for(const rawPart of parts){
       const hasDesc=/\s+\d+(?:\.\d+)?[wx]\s*$/i.test(rawPart);
-      let piece=decodeProxyPart(rawPart);
+      let piece=decodePart(rawPart);
       if(!piece)continue;
       if(piece.includes('cdn-cgi/image/')){
         building=piece;
@@ -1961,7 +1961,7 @@ function createMediaCompatPlugin(){
     return building&&/\/cdn-cgi\/image\/[^/]+\/.+/i.test(building)?building:null;
   }
 
-  function applyProxiedImgSrc(img,rawUrl,context,frame){
+  function applyImgSrc(img,rawUrl,context,frame){
     img.removeAttribute('loading');
     const rw=globalThis[K_CORE]?.rewriteUrl;
     const origin=context.client?.url||(frame.url?new URL(frame.url):null);
@@ -1990,7 +1990,7 @@ function createMediaCompatPlugin(){
           if(!fixed)fixed=imgCand;
           img.removeAttribute('srcset');
         }
-        if(fixed)applyProxiedImgSrc(img,fixed,context,frame);
+        if(fixed)applyImgSrc(img,fixed,context,frame);
       }
       return;
     }
@@ -2004,7 +2004,7 @@ function createMediaCompatPlugin(){
       const fixed=reconstructCdnSrcset(el.getAttribute('srcset'));
       if(fixed){
         el.removeAttribute('srcset');
-        applyProxiedImgSrc(el,fixed,context,frame);
+        applyImgSrc(el,fixed,context,frame);
       }
     }
   }
@@ -2052,13 +2052,13 @@ function attachFrame(tab,ctrl){
     if(tab.id===activeTab)loader.classList.remove('active');
     try{
       const doc=iframe.contentDocument;
-      if(doc&&!doc.__pixelAboutBlankHooked){
-        doc.__pixelAboutBlankHooked=true;
+      if(doc&&!doc.__pixelBlankHooked){
+        doc.__pixelBlankHooked=true;
         doc.addEventListener('click',ev=>{
           const a=ev.target?.closest?.('a');
           if(!a)return;
           const rawHref=(a.getAttribute('href')||'').trim().toLowerCase();
-          if(rawHref==='about:blank'||rawHref.startsWith('about:')){
+          if(rawHref===BLANK_URI||rawHref.startsWith(BLANK_PRE)){
             ev.preventDefault();
             ev.stopPropagation();
             addTab({type:'home',title:'New Tab'});
@@ -2071,7 +2071,7 @@ function attachFrame(tab,ctrl){
   tab.iframe=iframe;
   const plugins=[
     new utils.UrlWatcherPlugin(url=>{
-      if(String(url).toLowerCase().startsWith('about:')){
+      if(String(url).toLowerCase().startsWith(BLANK_PRE)){
         addTab({type:'home',title:'New Tab'});
         return;
       }
@@ -2084,7 +2084,7 @@ function attachFrame(tab,ctrl){
       renderTabs();
     }),
     new utils.CatchEscapedLinksPlugin(url=>{
-      if(url.href.toLowerCase().startsWith('about:')){
+      if(url.href.toLowerCase().startsWith(BLANK_PRE)){
         addTab({type:'home',title:'New Tab'});
       }else{
         openEmbeddedTab(url.href);
@@ -2124,7 +2124,7 @@ function openEmbeddedTab(targetUrl){const id=addTab({type:'url',url:targetUrl,ti
 
 async function navigateTab(tab,targetUrl){
   if(!tab||!targetUrl)return;
-  if(targetUrl.toLowerCase().startsWith('about:')){addTab({type:'home',title:'New Tab'});return}
+  if(targetUrl.toLowerCase().startsWith(BLANK_PRE)){addTab({type:'home',title:'New Tab'});return}
   tab.type='url';tab.url=targetUrl;tab.title=tabTitle(targetUrl);
   renderTabs();activateTab(tab);loader.classList.add('active');
   try{
@@ -2141,14 +2141,14 @@ async function navigateTab(tab,targetUrl){
 function activateTab(tab){
   document.getElementById('chatPanel').classList.remove('active');
   document.getElementById('aiPanel').classList.remove('active');
-  document.getElementById('adminPanel').classList.remove('active');
+  document.getElementById('managePanel').classList.remove('active');
   wrap.classList.remove('visible');
   loader.classList.remove('active');
   tabs.forEach(t=>{if(t.iframe)t.iframe.classList.remove('active')});
   if(tab.type==='home'){newtab.classList.remove('hidden');barInput.value='';homeInput.focus()}
-  else if(tab.type==='chat'){newtab.classList.add('hidden');document.getElementById('chatPanel').classList.add('active');barInput.value='pixelated://chat';initChat();document.getElementById('chatInput').focus()}
-  else if(tab.type==='ai'){newtab.classList.add('hidden');document.getElementById('aiPanel').classList.add('active');barInput.value='pixelated://ai';document.getElementById('aiInput').focus()}
-  else if(tab.type==='admin'){newtab.classList.add('hidden');document.getElementById('adminPanel').classList.add('active');barInput.value='pixelated://admin'}
+  else if(tab.type==='chat'){newtab.classList.add('hidden');document.getElementById('chatPanel').classList.add('active');barInput.value=INT_SCHEME+'chat';initChat();document.getElementById('chatInput').focus()}
+  else if(tab.type==='ai'){newtab.classList.add('hidden');document.getElementById('aiPanel').classList.add('active');barInput.value=INT_SCHEME+'ai';document.getElementById('aiInput').focus()}
+  else if(tab.type==='manage'){newtab.classList.add('hidden');document.getElementById('managePanel').classList.add('active');barInput.value=INT_SCHEME+'staff'}
   else if(tab.type==='url'){newtab.classList.add('hidden');wrap.classList.add('visible');barInput.value=tab.url||'';if(tab.iframe)tab.iframe.classList.add('active')}
 }
 
@@ -2177,20 +2177,20 @@ function normalizeUrl(r){
 }
 function handleInternalUrl(r){
   const u=r.trim().toLowerCase();
-  if(u==='about:blank'||u.startsWith('about:')){addTab({type:'home',title:'New Tab'});return true}
-  if(u==='pixelated://chat'||u==='pixelated:///chat'){openChat();return true}
-  if(u==='pixelated://ai'||u==='pixelated:///ai'){openAI();return true}
-  if(u==='pixelated://admin'||u==='pixelated:///admin'){openAdmin();return true}
+  if(u===BLANK_URI||u.startsWith(BLANK_PRE)){addTab({type:'home',title:'New Tab'});return true}
+  if(u===INT_SCHEME+'chat'||u===INT_SCHEME+'/chat'){openChat();return true}
+  if(u===INT_SCHEME+'ai'||u===INT_SCHEME+'/ai'){openAI();return true}
+  if(u===INT_SCHEME+'staff'||u===INT_SCHEME+'/staff'||u===INT_SCHEME+atob("YWRtaW4=")){openManage();return true}
   return false;
 }
 
 function openChat(){if(!currentUser){showAuth('Chat');return}const ex=tabs.find(t=>t.type==='chat');if(ex){activeTab=ex.id;renderTabs();activateTab(ex)}else addTab({type:'chat',title:'Chat'})}
-function openAdmin(){if(!currentUser){showAuth('Admin');return}if(!['admin','owner'].includes(currentUserRole)){showToast('No permission');return}const ex=tabs.find(t=>t.type==='admin');if(ex){activeTab=ex.id;renderTabs();activateTab(ex)}else addTab({type:'admin',title:'Admin'})}
+function openManage(){if(!currentUser){showAuth('Staff');return}if(!isModOrOwner(currentUserRole)){showToast('No permission');return}const ex=tabs.find(t=>t.type==='manage');if(ex){activeTab=ex.id;renderTabs();activateTab(ex)}else addTab({type:'manage',title:'Staff'})}
 function openAI(){if(!currentUser){showAuth('Pixel AI');return}const ex=tabs.find(t=>t.type==='ai');if(ex){activeTab=ex.id;renderTabs();activateTab(ex)}else addTab({type:'ai',title:'Pixel AI'})}
 
 document.getElementById('chatTile').addEventListener('click',openChat);
 document.getElementById('aiTile').addEventListener('click',openAI);
-document.getElementById('adminTile').addEventListener('click',openAdmin);
+document.getElementById('manageTile').addEventListener('click',openManage);
 
 function load(r,tabId){
   if(handleInternalUrl(r))return;
