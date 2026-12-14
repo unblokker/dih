@@ -23,6 +23,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 .auth-box p,.modal-sub{font-size:12px;color:#777;margin-bottom:14px}
 .auth-box input,.modal-box input,.modal-box textarea,.modal-box select{width:100%;padding:10px 12px;background:rgba(30,30,50,.65);border:1px solid rgba(120,0,255,.22);border-radius:8px;color:#e0e0e0;font-family:inherit;font-size:13px;outline:none;margin-bottom:10px}
 .auth-box input:focus,.modal-box input:focus,.modal-box textarea:focus{border-color:rgba(120,0,255,.65)}
+.modal-box input:disabled{opacity:.55;cursor:not-allowed}
 .auth-box input::placeholder,.modal-box input::placeholder,.modal-box textarea::placeholder{color:#555}
 .auth-avatar-upload{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .auth-avatar-preview{width:48px;height:48px;border-radius:10px;background:rgba(30,30,50,.6);border:1px solid rgba(120,0,255,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;flex-shrink:0}
@@ -297,27 +298,42 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 @keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 @media(max-width:680px){.ai-sidebar{width:140px}}
 
-.games-panel{position:absolute;inset:0;display:flex;flex-direction:column;z-index:63;opacity:0;pointer-events:none;transition:opacity .3s ease;background:rgba(10,10,18,.98)}
+/* Console Games Library (Matches Screenshot Grid) */
+.games-panel{position:absolute;inset:0;display:flex;flex-direction:column;z-index:63;opacity:0;pointer-events:none;transition:opacity .3s ease;background:rgba(10,12,20,.98)}
 .games-panel.active{opacity:1;pointer-events:all}
-.games-header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid rgba(168,85,247,.3);background:rgba(15,15,25,.95);gap:10px;flex-wrap:wrap}
-.games-header h3{font-size:14px;color:#c4b5fd;letter-spacing:1px}
+.games-toolbar{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid rgba(120,0,255,.2);background:rgba(15,16,28,.96);flex-wrap:wrap}
+.games-search{flex:1;min-width:200px;padding:10px 14px;background:rgba(28,32,48,.8);border:1px solid rgba(120,0,255,.25);border-radius:10px;color:#e0e0e0;font-family:inherit;font-size:13px;outline:none}
+.games-search:focus{border-color:rgba(168,85,247,.7)}
+.games-filter{padding:10px 12px;background:rgba(28,32,48,.8);border:1px solid rgba(120,0,255,.25);border-radius:10px;color:#e0e0e0;font-family:inherit;font-size:12px;outline:none;cursor:pointer}
+.games-count{font-size:12px;color:#888;white-space:nowrap}
 .games-tabs{display:flex;gap:6px;flex-wrap:wrap}
-.games-tab{padding:6px 12px;border-radius:6px;background:rgba(30,30,50,.6);border:1px solid rgba(120,0,255,.2);color:#999;font-family:inherit;font-size:11px;cursor:pointer}
+.games-tab{padding:7px 12px;border-radius:8px;background:rgba(30,30,50,.6);border:1px solid rgba(120,0,255,.2);color:#999;font-family:inherit;font-size:11px;cursor:pointer}
 .games-tab.active{background:rgba(124,58,237,.3);border-color:#a855f7;color:#fff}
-.games-body{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column}
+.games-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column}
+.games-body::-webkit-scrollbar{width:6px}
+.games-body::-webkit-scrollbar-thumb{background:rgba(120,0,255,.3);border-radius:3px}
 .games-pane{display:none;flex:1;flex-direction:column}
 .games-pane.active{display:flex}
+.games-section-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.games-section-hdr h3{font-size:18px;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:18px}
+.g-card{cursor:pointer;transition:transform .2s ease}
+.g-card:hover{transform:translateY(-4px)}
+.g-thumb{width:100%;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#1e1b4b,#0f172a);border:1px solid rgba(120,0,255,.22);display:flex;align-items:center;justify-content:center;margin-bottom:8px;position:relative}
+.g-card:hover .g-thumb{border-color:#a855f7;box-shadow:0 8px 24px rgba(124,58,237,.28)}
+.g-thumb img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.g-thumb-fallback{font-size:13px;font-weight:bold;color:#c4b5fd;padding:10px;text-align:center}
+.g-title{font-family:system-ui,-apple-system,sans-serif;font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-sub{font-family:system-ui,-apple-system,sans-serif;font-size:12px;color:#8892b0;margin-top:2px}
+.emu-player-view{display:none;flex-direction:column;flex:1;min-height:420px}
+.emu-player-view.active{display:flex}
+.emu-player-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
 .emu-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
 .emu-controls select{padding:8px 10px;background:rgba(30,30,50,.85);border:1px solid rgba(120,0,255,.35);border-radius:6px;color:#e0e0e0;font-family:inherit;font-size:12px;outline:none}
 .emu-drop{border:2px dashed rgba(120,0,255,.4);border-radius:12px;padding:24px;text-align:center;color:#aaa;font-size:12px;cursor:pointer;margin-bottom:12px;transition:all .2s}
 .emu-drop:hover{border-color:#a855f7;background:rgba(124,58,237,.1)}
-.emu-stage{flex:1;min-height:360px;background:#000;border:1px solid rgba(120,0,255,.3);border-radius:10px;overflow:hidden;position:relative}
+.emu-stage{flex:1;min-height:380px;background:#000;border:1px solid rgba(120,0,255,.3);border-radius:10px;overflow:hidden;position:relative}
 .emu-stage iframe{width:100%;height:100%;border:none}
-.arcade-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.game-card{background:rgba(28,28,48,.75);border:1px solid rgba(120,0,255,.22);border-radius:12px;padding:16px;cursor:pointer;transition:all .2s;text-align:center}
-.game-card:hover{border-color:#a855f7;background:rgba(124,58,237,.2);transform:translateY(-2px)}
-.game-card h4{font-size:13px;color:#e0e0e0;margin-bottom:4px}
-.game-card p{font-size:11px;color:#888}
 .offline-game-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:8px}
 .offline-canvas{background:#090912;border:2px solid #7c3aed;border-radius:8px}
 .grid-2048{display:grid;grid-template-columns:repeat(4,68px);gap:8px;background:#1e1b2e;padding:10px;border-radius:10px;border:1px solid rgba(120,0,255,.35)}
@@ -472,7 +488,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 
 <div class="settings-pane" id="stab-profile">
 <div id="settingsProfileSignedOut" style="display:none">
-<p class="modal-sub">Sign in to customize your username, avatar, status, and bio.</p>
+<p class="modal-sub">Sign in to customize your avatar, status, and bio.</p>
 <button class="primary-btn" id="settingsSignInBtn">SIGN IN / CREATE ACCOUNT</button>
 </div>
 <div id="settingsProfileSignedIn">
@@ -491,7 +507,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 <option value="dnd">Do Not Disturb</option>
 <option value="invisible">Invisible</option>
 </select>
-<span class="field-label">Username</span>
+<span class="field-label">Username <span id="usernameLockNote" style="color:#777;font-size:10px;text-transform:none"></span></span>
 <input type="text" id="settingsUsernameInput" maxlength="24" placeholder="Username">
 <span class="field-label">Bio / Status</span>
 <textarea id="settingsBioInput" rows="3" maxlength="200" placeholder="Write something about yourself..."></textarea>
@@ -686,18 +702,45 @@ SETTINGS
 </div>
 </div>
 
+<!-- Console Library & Emulator Hub -->
 <div class="games-panel" id="gamesPanel">
-<div class="games-header">
-<h3>GAMES &amp; EMULATORS</h3>
+<div class="games-toolbar">
+<input type="text" class="games-search" id="gamesSearchInput" placeholder="Search console games and genres..." autocomplete="off">
+<select class="games-filter" id="gamesConsoleFilter">
+<option value="all">All consoles</option>
+<option value="nes">Nintendo NES</option>
+<option value="snes">Super Nintendo</option>
+<option value="gba">Game Boy Advance</option>
+<option value="gb">Game Boy / Color</option>
+<option value="segaMD">Sega Genesis</option>
+</select>
+<span class="games-count" id="gamesCountLabel">Loading...</span>
 <div class="games-tabs">
-<button class="games-tab active" data-gtab="console">Console Emulator</button>
+<button class="games-tab active" data-gtab="library">Library</button>
+<button class="games-tab" data-gtab="custom">Custom ROM</button>
 <button class="games-tab" data-gtab="flash">Flash (.swf)</button>
-<button class="games-tab" data-gtab="arcade">Web Portals</button>
-<button class="games-tab" data-gtab="offline">Offline Classics</button>
+<button class="games-tab" data-gtab="offline">Offline</button>
 </div>
 </div>
 <div class="games-body">
-<div class="games-pane active" id="gtab-console">
+<div class="games-pane active" id="gtab-library">
+<div class="emu-player-view" id="libPlayerView">
+<div class="emu-player-bar">
+<button class="secondary-btn" id="libBackBtn">&larr; Back to Library</button>
+<span id="libNowPlaying" style="font-size:13px;color:#c4b5fd;font-weight:bold"></span>
+<button class="secondary-btn" id="libFsBtn">Fullscreen</button>
+</div>
+<div class="emu-stage" id="libPlayerStage"></div>
+</div>
+<div id="libBrowseView">
+<div class="games-section-hdr">
+<h3 id="libSectionTitle">All Console Games</h3>
+</div>
+<div class="games-grid" id="gamesCatalogGrid"></div>
+</div>
+</div>
+
+<div class="games-pane" id="gtab-custom">
 <div class="emu-controls">
 <select id="emuCoreSelect">
 <option value="gba">Game Boy Advance (.gba)</option>
@@ -712,7 +755,7 @@ SETTINGS
 <button class="secondary-btn" id="emuPickBtn">CHOOSE ROM FILE</button>
 <input type="file" id="emuFileInput" class="hidden-input" accept=".gba,.sfc,.smc,.nes,.gb,.gbc,.n64,.z64,.v64,.nds,.md,.bin,.gen,.zip,.chd,.iso">
 </div>
-<div class="emu-drop" id="emuDropZone">Drop a ROM file here or click <strong>CHOOSE ROM FILE</strong> to boot in-browser (saves locally).</div>
+<div class="emu-drop" id="emuDropZone">Drop your own ROM file here or click <strong>CHOOSE ROM FILE</strong> to boot locally.</div>
 <div class="emu-stage" id="emuStage"></div>
 </div>
 
@@ -722,17 +765,6 @@ SETTINGS
 <input type="file" id="swfFileInput" class="hidden-input" accept=".swf">
 </div>
 <div class="emu-stage" id="swfStage"></div>
-</div>
-
-<div class="games-pane" id="gtab-arcade">
-<div class="arcade-grid">
-<div class="game-card" data-gurl="https://poki.com"><h4>Poki</h4><p>Browser HTML5 Games</p></div>
-<div class="game-card" data-gurl="https://www.coolmathgames.com"><h4>Coolmath Games</h4><p>Puzzles &amp; Classics</p></div>
-<div class="game-card" data-gurl="https://www.crazygames.com"><h4>CrazyGames</h4><p>3D &amp; Action</p></div>
-<div class="game-card" data-gurl="https://neal.fun"><h4>Neal.fun</h4><p>Interactive Toys</p></div>
-<div class="game-card" data-gurl="https://lichess.org"><h4>Lichess</h4><p>Online Chess</p></div>
-<div class="game-card" data-gurl="https://play2048.co"><h4>2048</h4><p>Number Puzzle</p></div>
-</div>
 </div>
 
 <div class="games-pane" id="gtab-offline">
