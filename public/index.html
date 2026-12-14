@@ -1239,7 +1239,7 @@ function getActiveMessageCollection(){
   return collection(doc(db,'chat',activeChannel),'messages');
 }
 
-function appendRichMessageText(container,text){
+function appendRichMessageText(container,text,isLinksChannel=false){
   const rx=/(https?:\/\/[^\s]+|www\.[^\s]+)|@everyone|@([A-Za-z0-9_.-]+)|#([a-z-]+)/gi;
   let last=0,match;
   while((match=rx.exec(text))!==null){
@@ -1252,7 +1252,12 @@ function appendRichMessageText(container,text){
       if(href){
         const a=document.createElement('a');
         a.className='chat-link';a.href=href;a.textContent=clean;
-        a.onclick=e=>{e.preventDefault();openEmbeddedTab(href)};
+        if(isLinksChannel){
+          a.target='_blank';
+          a.rel='noopener noreferrer';
+        }else{
+          a.onclick=e=>{e.preventDefault();openEmbeddedTab(href)};
+        }
         container.appendChild(a);
       }else{
         container.appendChild(document.createTextNode(clean));
@@ -1291,6 +1296,7 @@ function initChat(){
   if(!currentUser)return;
   if(chatUnsub){chatUnsub();chatUnsub=null}
   processedMsgIds=new Set();
+  const isLinksChannel=!activeDmId&&activeChannel==='links';
   if(!activeDmId)clearChannelPing(activeChannel);
   const cm=document.getElementById('chatMessages');
   cm.textContent='';
@@ -1344,7 +1350,7 @@ function initChat(){
       }
 
       const content=document.createElement('div');
-      appendRichMessageText(content,d.text||'');
+      appendRichMessageText(content,d.text||'',isLinksChannel);
 
       const tm=document.createElement('div');
       tm.className='msg-time';
@@ -1945,7 +1951,6 @@ function createMediaCompatPlugin(){
         continue;
       }
       if(building){
-        // Strip any page-origin prefix that was prepended to comma-split options
         piece=piece.replace(/^https?:\/\/[^/]+\//i,'').replace(/^\/+/,'');
         building+=','+piece;
         if(hasDesc||/\/cdn-cgi\/image\/[^/]+\/.+/i.test(building)){
@@ -1966,7 +1971,6 @@ function createMediaCompatPlugin(){
         return;
       }catch{}
     }
-    // Fallback to DOM src property setter inside the proxied window
     img.src=rawUrl;
   }
 
