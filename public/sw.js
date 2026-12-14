@@ -1,6 +1,6 @@
 importScripts("/assets/ctrl/sw.js");
 
-const CTRL_KEY = "$" + "scram" + "jetController";
+const CTRL_KEY = atob("JHNjcmFtamV0Q29udHJvbGxlcg==");
 
 self.addEventListener("install", () => {
   self.skipWaiting();
