@@ -36,6 +36,82 @@ export const CONSOLE_SOURCES = [
   }
 ];
 
+const romUrl = (file) => new URL(`/roms/${file}`, window.location.origin).href;
+
+// Self-hosted ROM entries: place your own legally obtained ROM files in public/roms/
+export const LOCAL_GAMES = [
+  {
+    title: 'Super Mario 64',
+    consoleId: 'n64',
+    consoleLabel: 'Nintendo 64',
+    genre: 'Platformer',
+    desc: 'Self-hosted ROM (/roms/sm64.z64)',
+    core: 'n64',
+    romUrl: romUrl('sm64.z64'),
+    imgUrl: ''
+  },
+  {
+    title: 'Mario Kart 64',
+    consoleId: 'n64',
+    consoleLabel: 'Nintendo 64',
+    genre: 'Racing',
+    desc: 'Self-hosted ROM (/roms/mk64.z64)',
+    core: 'n64',
+    romUrl: romUrl('mk64.z64'),
+    imgUrl: ''
+  },
+  {
+    title: 'Super Mario World',
+    consoleId: 'snes',
+    consoleLabel: 'Super Nintendo',
+    genre: 'Platformer',
+    desc: 'Self-hosted ROM (/roms/smw.sfc)',
+    core: 'snes',
+    romUrl: romUrl('smw.sfc'),
+    imgUrl: ''
+  },
+  {
+    title: 'Super Mario Kart',
+    consoleId: 'snes',
+    consoleLabel: 'Super Nintendo',
+    genre: 'Racing',
+    desc: 'Self-hosted ROM (/roms/smk.sfc)',
+    core: 'snes',
+    romUrl: romUrl('smk.sfc'),
+    imgUrl: ''
+  },
+  {
+    title: 'Super Mario Bros.',
+    consoleId: 'nes',
+    consoleLabel: 'Nintendo NES',
+    genre: 'Platformer',
+    desc: 'Self-hosted ROM (/roms/smb.nes)',
+    core: 'nes',
+    romUrl: romUrl('smb.nes'),
+    imgUrl: ''
+  },
+  {
+    title: 'Super Mario Bros. 3',
+    consoleId: 'nes',
+    consoleLabel: 'Nintendo NES',
+    genre: 'Platformer',
+    desc: 'Self-hosted ROM (/roms/smb3.nes)',
+    core: 'nes',
+    romUrl: romUrl('smb3.nes'),
+    imgUrl: ''
+  },
+  {
+    title: 'Mario Kart: Super Circuit',
+    consoleId: 'gba',
+    consoleLabel: 'Game Boy Advance',
+    genre: 'Racing',
+    desc: 'Self-hosted ROM (/roms/mksc.gba)',
+    core: 'gba',
+    romUrl: romUrl('mksc.gba'),
+    imgUrl: ''
+  }
+];
+
 export const FALLBACK_GAMES = [
   { title: 'Astrohawk', consoleId: 'snes', consoleLabel: 'Super Nintendo', genre: 'Shooter', core: 'snes', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/snes-games@master/astrohawk.smc', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/snes-games@master/astrohawk.png' },
   { title: 'Hilda', consoleId: 'snes', consoleLabel: 'Super Nintendo', genre: 'Adventure', core: 'snes', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/snes-games@master/hilda.sfc', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/snes-games@master/hilda.png' },
@@ -98,6 +174,7 @@ export async function fetchConsoleGames() {
     }
   }
 
-  cachedCatalog = (all.length > 0 ? all : FALLBACK_GAMES).sort((a, b) => a.title.localeCompare(b.title));
+  const baseList = all.length > 0 ? all : FALLBACK_GAMES;
+  cachedCatalog = [...LOCAL_GAMES, ...baseList].sort((a, b) => a.title.localeCompare(b.title));
   return cachedCatalog;
 }
