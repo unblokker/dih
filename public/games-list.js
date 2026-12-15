@@ -62,16 +62,6 @@ export const LOCAL_GAMES = [
     imgUrl: boxArt('Nintendo - Nintendo 64', 'Super Mario 64 (USA).png')
   },
   {
-    title: 'The Legend of Zelda: Ocarina of Time',
-    consoleId: 'n64',
-    consoleLabel: 'Nintendo 64',
-    genre: 'Adventure',
-    desc: 'Self-hosted ROM (/roms/oot.z64)',
-    core: 'n64',
-    romUrl: romUrl('oot.z64'),
-    imgUrl: boxArt('Nintendo - Nintendo 64', 'Legend of Zelda, The - Ocarina of Time (USA).png')
-  },
-  {
     title: 'Mario Kart 64',
     consoleId: 'n64',
     consoleLabel: 'Nintendo 64',
