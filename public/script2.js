@@ -237,13 +237,41 @@ document.getElementById('hubAvatar').addEventListener('click',()=>callbacks.onUs
 document.getElementById('hubInfo').addEventListener('click',()=>callbacks.onUserProfileClick?.());
 
 /* ==================== GAMES LIBRARY & EMULATORS ==================== */
-let gamesCatalog=[];
+let gamesCatalog=[],libLoadSeq=0;
 
 function switchGamesTab(gtab){
   document.querySelectorAll('.games-tab').forEach(x=>x.classList.toggle('active',x.dataset.gtab===gtab));
   document.querySelectorAll('.games-pane').forEach(p=>p.classList.toggle('active',p.id==='gtab-'+gtab));
 }
 document.querySelectorAll('.games-tab').forEach(b=>b.addEventListener('click',()=>switchGamesTab(b.dataset.gtab)));
+
+function showStageNotice(stageEl,titleText,subText=''){
+  stageEl.textContent='';
+  const box=document.createElement('div');
+  box.style.cssText='width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:#e0e0e0;background:#0a0b14;';
+  const h=document.createElement('div');
+  h.style.cssText='font-size:18px;font-weight:bold;color:#c4b5fd;';
+  h.textContent=titleText;
+  box.appendChild(h);
+  if(subText){
+    const p=document.createElement('div');
+    p.style.cssText='font-size:12px;color:#888;';
+    p.textContent=subText;
+    box.appendChild(p);
+  }
+  stageEl.appendChild(box);
+}
+
+async function romExists(url){
+  try{
+    const r=await fetch(url,{method:'HEAD',cache:'no-store'});
+    if(!r.ok)return false;
+    const ct=(r.headers.get('content-type')||'').toLowerCase();
+    return !ct.includes('text/html');
+  }catch{
+    return false;
+  }
+}
 
 function launchEmulatorIntoStage(stageEl,core,gameUrl,gameTitle){
   stageEl.textContent='';
@@ -259,15 +287,28 @@ function launchEmulatorIntoStage(stageEl,core,gameUrl,gameTitle){
   stageEl.appendChild(iframe);
 }
 
-function playCatalogGame(game){
+async function playCatalogGame(game){
+  const seq=++libLoadSeq;
+  const stage=document.getElementById('libPlayerStage');
   switchGamesTab('library');
   document.getElementById('libBrowseView').style.display='none';
   document.getElementById('libPlayerView').classList.add('active');
   document.getElementById('libNowPlaying').textContent=`${game.title} (${game.consoleLabel})`;
-  launchEmulatorIntoStage(document.getElementById('libPlayerStage'),game.core,game.romUrl,game.title);
+  showStageNotice(stage,'Checking ROM...');
+  const ok=await romExists(game.romUrl);
+  if(seq!==libLoadSeq)return;
+  if(!ok){
+    let romPath=game.romUrl;
+    try{romPath=new URL(game.romUrl).pathname}catch{}
+    showStageNotice(stage,'Game is not up yet',`ROM file not detected (${romPath})`);
+    showToast('Game is not up yet');
+    return;
+  }
+  launchEmulatorIntoStage(stage,game.core,game.romUrl,game.title);
 }
 
 document.getElementById('libBackBtn').addEventListener('click',()=>{
+  libLoadSeq++;
   document.getElementById('libPlayerStage').textContent='';
   document.getElementById('libPlayerView').classList.remove('active');
   document.getElementById('libBrowseView').style.display='block';
