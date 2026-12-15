@@ -46,8 +46,8 @@ export const CONSOLE_SOURCES = [
 ];
 
 const romUrl = (file) => new URL(`/roms/${file}`, window.location.origin).href;
-const boxArt = (system, file) =>
-  `https://thumbnails.libretro.com/${encodeURIComponent(system)}/Named_Boxarts/${encodeURIComponent(file)}`;
+const boxArt = (sys, file, alt = '') =>
+  `/api/boxart?sys=${encodeURIComponent(sys)}&file=${encodeURIComponent(file)}${alt ? `&alt=${encodeURIComponent(alt)}` : ''}`;
 
 // Curated game library: place matching ROM files in public/roms/
 export const LOCAL_GAMES = [
@@ -102,6 +102,46 @@ export const LOCAL_GAMES = [
     imgUrl: boxArt('Nintendo - Nintendo 64', 'Mario Party 2 (USA).png')
   },
   {
+    title: 'Mario Party 3',
+    consoleId: 'n64',
+    consoleLabel: 'Nintendo 64',
+    genre: 'Party',
+    desc: 'Self-hosted ROM (/roms/marioparty3.z64)',
+    core: 'n64',
+    romUrl: romUrl('marioparty3.z64'),
+    imgUrl: boxArt('Nintendo - Nintendo 64', 'Mario Party 3 (USA).png')
+  },
+  {
+    title: 'Mario Golf',
+    consoleId: 'n64',
+    consoleLabel: 'Nintendo 64',
+    genre: 'Sports',
+    desc: 'Self-hosted ROM (/roms/mariogolf.z64)',
+    core: 'n64',
+    romUrl: romUrl('mariogolf.z64'),
+    imgUrl: boxArt('Nintendo - Nintendo 64', 'Mario Golf (USA).png')
+  },
+  {
+    title: 'Mario Tennis',
+    consoleId: 'n64',
+    consoleLabel: 'Nintendo 64',
+    genre: 'Sports',
+    desc: 'Self-hosted ROM (/roms/mariotennis.z64)',
+    core: 'n64',
+    romUrl: romUrl('mariotennis.z64'),
+    imgUrl: boxArt('Nintendo - Nintendo 64', 'Mario Tennis (USA).png')
+  },
+  {
+    title: 'Dr. Mario 64',
+    consoleId: 'n64',
+    consoleLabel: 'Nintendo 64',
+    genre: 'Puzzle',
+    desc: 'Self-hosted ROM (/roms/drmario64.z64)',
+    core: 'n64',
+    romUrl: romUrl('drmario64.z64'),
+    imgUrl: boxArt('Nintendo - Nintendo 64', 'Dr. Mario 64 (USA).png')
+  },
+  {
     title: 'Super Mario World',
     consoleId: 'snes',
     consoleLabel: 'Super Nintendo',
@@ -119,7 +159,11 @@ export const LOCAL_GAMES = [
     desc: 'Self-hosted ROM (/roms/yoshisisland.sfc)',
     core: 'snes',
     romUrl: romUrl('yoshisisland.sfc'),
-    imgUrl: boxArt('Nintendo - Super Nintendo Entertainment System', "Super Mario World 2 - Yoshi's Island (Europe) (En,Fr,De) (Rev 1).png")
+    imgUrl: boxArt(
+      'Nintendo - Super Nintendo Entertainment System',
+      "Super Mario World 2 - Yoshi's Island (USA).png",
+      "Super Mario World 2 - Yoshi's Island (USA) (Rev 1).png"
+    )
   },
   {
     title: 'Super Mario Kart',
@@ -129,7 +173,11 @@ export const LOCAL_GAMES = [
     desc: 'Self-hosted ROM (/roms/smk.sfc)',
     core: 'snes',
     romUrl: romUrl('smk.sfc'),
-    imgUrl: boxArt('Nintendo - Super Nintendo Entertainment System', 'Super Mario Kart (Europe).png')
+    imgUrl: boxArt(
+      'Nintendo - Super Nintendo Entertainment System',
+      'Super Mario Kart (USA).png',
+      'Super Mario Kart (Europe).png'
+    )
   },
   {
     title: 'Super Mario All-Stars + Super Mario World',
@@ -140,6 +188,16 @@ export const LOCAL_GAMES = [
     core: 'snes',
     romUrl: romUrl('smas_smw.sfc'),
     imgUrl: boxArt('Nintendo - Super Nintendo Entertainment System', 'Super Mario All-Stars + Super Mario World (USA).png')
+  },
+  {
+    title: 'Super Mario RPG: Legend of the Seven Stars',
+    consoleId: 'snes',
+    consoleLabel: 'Super Nintendo',
+    genre: 'RPG',
+    desc: 'Self-hosted ROM (/roms/smrpg.sfc)',
+    core: 'snes',
+    romUrl: romUrl('smrpg.sfc'),
+    imgUrl: boxArt('Nintendo - Super Nintendo Entertainment System', 'Super Mario RPG - Legend of the Seven Stars (USA).png')
   },
   {
     title: 'Super Mario Bros.',
@@ -159,7 +217,11 @@ export const LOCAL_GAMES = [
     desc: 'Self-hosted ROM (/roms/smb2.nes)',
     core: 'nes',
     romUrl: romUrl('smb2.nes'),
-    imgUrl: boxArt('Nintendo - Nintendo Entertainment System', 'Super Mario Bros. 2 (USA).png')
+    imgUrl: boxArt(
+      'Nintendo - Nintendo Entertainment System',
+      'Super Mario Bros. 2 (USA).png',
+      'Super Mario Bros. 2 (USA) (Rev 1).png'
+    )
   },
   {
     title: 'Super Mario Bros. 3',
@@ -169,7 +231,11 @@ export const LOCAL_GAMES = [
     desc: 'Self-hosted ROM (/roms/smb3.nes)',
     core: 'nes',
     romUrl: romUrl('smb3.nes'),
-    imgUrl: boxArt('Nintendo - Nintendo Entertainment System', 'Super Mario Bros. 3 (USA).png')
+    imgUrl: boxArt(
+      'Nintendo - Nintendo Entertainment System',
+      'Super Mario Bros. 3 (USA).png',
+      'Super Mario Bros. 3 (USA) (Rev 1).png'
+    )
   },
   {
     title: 'Mario Kart: Super Circuit',
@@ -179,7 +245,49 @@ export const LOCAL_GAMES = [
     desc: 'Self-hosted ROM (/roms/mksc.gba)',
     core: 'gba',
     romUrl: romUrl('mksc.gba'),
-    imgUrl: boxArt('Nintendo - Game Boy Advance', 'Mario Kart - Super Circuit (Europe).png')
+    imgUrl: boxArt(
+      'Nintendo - Game Boy Advance',
+      'Mario Kart - Super Circuit (USA).png',
+      'Mario Kart - Super Circuit (Europe).png'
+    )
+  },
+  {
+    title: 'Mario & Luigi: Superstar Saga',
+    consoleId: 'gba',
+    consoleLabel: 'Game Boy Advance',
+    genre: 'RPG',
+    desc: 'Self-hosted ROM (/roms/mlss.gba)',
+    core: 'gba',
+    romUrl: romUrl('mlss.gba'),
+    imgUrl: boxArt(
+      'Nintendo - Game Boy Advance',
+      'Mario _ Luigi - Superstar Saga (USA).png',
+      'Mario _ Luigi - Superstar Saga (USA, Australia).png'
+    )
+  },
+  {
+    title: 'Super Mario Advance',
+    consoleId: 'gba',
+    consoleLabel: 'Game Boy Advance',
+    genre: 'Platformer',
+    desc: 'Self-hosted ROM (/roms/sma.gba)',
+    core: 'gba',
+    romUrl: romUrl('sma.gba'),
+    imgUrl: boxArt('Nintendo - Game Boy Advance', 'Super Mario Advance (USA, Europe).png')
+  },
+  {
+    title: 'Super Mario Advance 4: Super Mario Bros. 3',
+    consoleId: 'gba',
+    consoleLabel: 'Game Boy Advance',
+    genre: 'Platformer',
+    desc: 'Self-hosted ROM (/roms/sma4.gba)',
+    core: 'gba',
+    romUrl: romUrl('sma4.gba'),
+    imgUrl: boxArt(
+      'Nintendo - Game Boy Advance',
+      'Super Mario Advance 4 - Super Mario Bros. 3 (USA, Australia).png',
+      'Super Mario Advance 4 - Super Mario Bros. 3 (USA).png'
+    )
   },
   {
     title: 'Super Mario Land',
