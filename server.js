@@ -242,6 +242,62 @@ app.get("/api/search", async (req, res) => {
   }
 });
 
+/* ==================== GAME BOXART PROXY ==================== */
+const ALLOWED_BOXART_SYSTEMS = new Set([
+  "Nintendo - Nintendo 64",
+  "Nintendo - Super Nintendo Entertainment System",
+  "Nintendo - Nintendo Entertainment System",
+  "Nintendo - Game Boy Advance",
+  "Nintendo - Game Boy",
+  "Nintendo - Game Boy Color",
+  "Nintendo - Nintendo DS",
+  "Sega - Mega Drive - Genesis",
+]);
+
+function isSafeBoxartFile(f) {
+  return (
+    typeof f === "string" &&
+    f.length > 0 &&
+    f.length <= 200 &&
+    !f.includes("/") &&
+    !f.includes("\\") &&
+    !f.includes("..") &&
+    /\.(png|jpe?g)$/i.test(f)
+  );
+}
+
+app.get("/api/boxart", async (req, res) => {
+  const sys = String(req.query.sys || "").trim();
+  const file = String(req.query.file || "").trim();
+  const alt = String(req.query.alt || "").trim();
+
+  if (!ALLOWED_BOXART_SYSTEMS.has(sys) || !isSafeBoxartFile(file)) {
+    return res.status(400).send("Invalid boxart parameters");
+  }
+
+  const filesToTry = [file];
+  if (alt && isSafeBoxartFile(alt)) filesToTry.push(alt);
+
+  const repo = sys.replace(/ /g, "_");
+  const urls = [];
+  for (const f of filesToTry) {
+    urls.push(`https://thumbnails.libretro.com/${encodeURIComponent(sys)}/Named_Boxarts/${encodeURIComponent(f)}`);
+    urls.push(`https://raw.githubusercontent.com/libretro-thumbnails/${encodeURIComponent(repo)}/master/Named_Boxarts/${encodeURIComponent(f)}`);
+  }
+
+  for (const url of urls) {
+    try {
+      const r = await fetch(url, { headers: { "User-Agent": "PixelatedApp/1.0" } });
+      if (!r.ok) continue;
+      const buf = Buffer.from(await r.arrayBuffer());
+      res.setHeader("Content-Type", r.headers.get("content-type") || "image/png");
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      return res.send(buf);
+    } catch {}
+  }
+  return res.status(404).send("Boxart not found");
+});
+
 /* ==================== GEMINI AI STREAMING & VISION ==================== */
 const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8";
 const tokenCache = new Map();
