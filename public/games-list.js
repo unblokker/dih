@@ -92,36 +92,6 @@ export const LOCAL_GAMES = [
     imgUrl: boxArt('Nintendo - Nintendo 64', 'Mario Party (USA).png')
   },
   {
-    title: 'Mario Party 2',
-    consoleId: 'n64',
-    consoleLabel: 'Nintendo 64',
-    genre: 'Party',
-    desc: 'Self-hosted ROM (/roms/marioparty2.z64)',
-    core: 'n64',
-    romUrl: romUrl('marioparty2.z64'),
-    imgUrl: boxArt('Nintendo - Nintendo 64', 'Mario Party 2 (USA).png')
-  },
-  {
-    title: 'Mario Party 3',
-    consoleId: 'n64',
-    consoleLabel: 'Nintendo 64',
-    genre: 'Party',
-    desc: 'Self-hosted ROM (/roms/marioparty3.z64)',
-    core: 'n64',
-    romUrl: romUrl('marioparty3.z64'),
-    imgUrl: boxArt('Nintendo - Nintendo 64', 'Mario Party 3 (USA).png')
-  },
-  {
-    title: 'Mario Golf',
-    consoleId: 'n64',
-    consoleLabel: 'Nintendo 64',
-    genre: 'Sports',
-    desc: 'Self-hosted ROM (/roms/mariogolf.z64)',
-    core: 'n64',
-    romUrl: romUrl('mariogolf.z64'),
-    imgUrl: boxArt('Nintendo - Nintendo 64', 'Mario Golf (USA).png')
-  },
-  {
     title: 'Mario Tennis',
     consoleId: 'n64',
     consoleLabel: 'Nintendo 64',
@@ -130,16 +100,6 @@ export const LOCAL_GAMES = [
     core: 'n64',
     romUrl: romUrl('mariotennis.z64'),
     imgUrl: boxArt('Nintendo - Nintendo 64', 'Mario Tennis (USA).png')
-  },
-  {
-    title: 'Dr. Mario 64',
-    consoleId: 'n64',
-    consoleLabel: 'Nintendo 64',
-    genre: 'Puzzle',
-    desc: 'Self-hosted ROM (/roms/drmario64.z64)',
-    core: 'n64',
-    romUrl: romUrl('drmario64.z64'),
-    imgUrl: boxArt('Nintendo - Nintendo 64', 'Dr. Mario 64 (USA).png')
   },
   {
     title: 'Super Mario World',
@@ -188,16 +148,6 @@ export const LOCAL_GAMES = [
     core: 'snes',
     romUrl: romUrl('smas_smw.sfc'),
     imgUrl: boxArt('Nintendo - Super Nintendo Entertainment System', 'Super Mario All-Stars + Super Mario World (USA).png')
-  },
-  {
-    title: 'Super Mario RPG: Legend of the Seven Stars',
-    consoleId: 'snes',
-    consoleLabel: 'Super Nintendo',
-    genre: 'RPG',
-    desc: 'Self-hosted ROM (/roms/smrpg.sfc)',
-    core: 'snes',
-    romUrl: romUrl('smrpg.sfc'),
-    imgUrl: boxArt('Nintendo - Super Nintendo Entertainment System', 'Super Mario RPG - Legend of the Seven Stars (USA).png')
   },
   {
     title: 'Super Mario Bros.',
@@ -252,20 +202,6 @@ export const LOCAL_GAMES = [
     )
   },
   {
-    title: 'Mario & Luigi: Superstar Saga',
-    consoleId: 'gba',
-    consoleLabel: 'Game Boy Advance',
-    genre: 'RPG',
-    desc: 'Self-hosted ROM (/roms/mlss.gba)',
-    core: 'gba',
-    romUrl: romUrl('mlss.gba'),
-    imgUrl: boxArt(
-      'Nintendo - Game Boy Advance',
-      'Mario _ Luigi - Superstar Saga (USA).png',
-      'Mario _ Luigi - Superstar Saga (USA, Australia).png'
-    )
-  },
-  {
     title: 'Super Mario Advance',
     consoleId: 'gba',
     consoleLabel: 'Game Boy Advance',
@@ -276,20 +212,6 @@ export const LOCAL_GAMES = [
     imgUrl: boxArt('Nintendo - Game Boy Advance', 'Super Mario Advance (USA, Europe).png')
   },
   {
-    title: 'Super Mario Advance 4: Super Mario Bros. 3',
-    consoleId: 'gba',
-    consoleLabel: 'Game Boy Advance',
-    genre: 'Platformer',
-    desc: 'Self-hosted ROM (/roms/sma4.gba)',
-    core: 'gba',
-    romUrl: romUrl('sma4.gba'),
-    imgUrl: boxArt(
-      'Nintendo - Game Boy Advance',
-      'Super Mario Advance 4 - Super Mario Bros. 3 (USA, Australia).png',
-      'Super Mario Advance 4 - Super Mario Bros. 3 (USA).png'
-    )
-  },
-  {
     title: 'Super Mario Land',
     consoleId: 'gb',
     consoleLabel: 'Game Boy / Color',
@@ -298,16 +220,6 @@ export const LOCAL_GAMES = [
     core: 'gb',
     romUrl: romUrl('sml.gb'),
     imgUrl: boxArt('Nintendo - Game Boy', 'Super Mario Land (World).png')
-  },
-  {
-    title: 'Super Mario Land 2: 6 Golden Coins',
-    consoleId: 'gb',
-    consoleLabel: 'Game Boy / Color',
-    genre: 'Platformer',
-    desc: 'Self-hosted ROM (/roms/sml2.gb)',
-    core: 'gb',
-    romUrl: romUrl('sml2.gb'),
-    imgUrl: boxArt('Nintendo - Game Boy', 'Super Mario Land 2 - 6 Golden Coins (USA, Europe).png')
   }
 ];
 
