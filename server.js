@@ -298,6 +298,70 @@ app.get("/api/boxart", async (req, res) => {
   return res.status(404).send("Boxart not found");
 });
 
+/* ==================== RETROBREWS PROXY ==================== */
+const ALLOWED_RETROBREWS_REPOS = new Set([
+  "nes-games",
+  "snes-games",
+  "gba-games",
+  "gbc-games",
+  "md-games",
+]);
+
+const RETROBREWS_MIME = {
+  ".xml": "application/xml; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".zip": "application/zip",
+};
+
+const ALLOWED_RETROBREWS_EXTS = new Set([
+  ".xml", ".png", ".jpg", ".jpeg", ".gif",
+  ".nes", ".unf", ".sfc", ".smc", ".fig",
+  ".gba", ".gb", ".gbc", ".md", ".bin", ".gen", ".zip",
+]);
+
+app.get("/api/retrobrews/:repo/*", async (req, res) => {
+  const repo = String(req.params.repo || "").trim();
+  const relPath = String(req.params[0] || "").trim();
+
+  if (
+    !ALLOWED_RETROBREWS_REPOS.has(repo) ||
+    !relPath ||
+    relPath.length > 300 ||
+    relPath.startsWith("/") ||
+    relPath.includes("..") ||
+    relPath.includes("\\") ||
+    relPath.includes("\0")
+  ) {
+    return res.status(400).send("Invalid retrobrews path");
+  }
+
+  const ext = path.posix.extname(relPath.toLowerCase());
+  if (!ALLOWED_RETROBREWS_EXTS.has(ext)) {
+    return res.status(403).send("Disallowed file type");
+  }
+
+  const encodedPath = relPath.split("/").filter(Boolean).map(encodeURIComponent).join("/");
+  const upstreamUrls = [
+    `https://cdn.jsdelivr.net/gh/retrobrews/${repo}@master/${encodedPath}`,
+    `https://raw.githubusercontent.com/retrobrews/${repo}/master/${encodedPath}`,
+  ];
+
+  for (const url of upstreamUrls) {
+    try {
+      const r = await fetch(url, { headers: { "User-Agent": "PixelatedApp/1.0" } });
+      if (!r.ok) continue;
+      const buf = Buffer.from(await r.arrayBuffer());
+      res.setHeader("Content-Type", RETROBREWS_MIME[ext] || "application/octet-stream");
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      return res.send(buf);
+    } catch {}
+  }
+  return res.status(404).send("Retrobrews asset not found");
+});
+
 /* ==================== GEMINI AI STREAMING & VISION ==================== */
 const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8";
 const tokenCache = new Map();
