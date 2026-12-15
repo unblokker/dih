@@ -280,6 +280,7 @@ document.getElementById('libFsBtn').addEventListener('click',()=>{
 function renderGamesCatalog(){
   const q=(document.getElementById('gamesSearchInput').value||'').trim().toLowerCase();
   const cons=document.getElementById('gamesConsoleFilter').value;
+  const sortBy=document.getElementById('gamesSortSelect')?.value||'popular';
   const grid=document.getElementById('gamesCatalogGrid');
   grid.textContent='';
 
@@ -288,6 +289,12 @@ function renderGamesCatalog(){
     if(q&&!g.title.toLowerCase().includes(q)&&!g.consoleLabel.toLowerCase().includes(q)&&!g.genre.toLowerCase().includes(q))return false;
     return true;
   });
+
+  if(sortBy==='az')filtered.sort((a,b)=>a.title.localeCompare(b.title));
+  else if(sortBy==='za')filtered.sort((a,b)=>b.title.localeCompare(a.title));
+  else if(sortBy==='console')filtered.sort((a,b)=>a.consoleLabel.localeCompare(b.consoleLabel)||(a.rank??0)-(b.rank??0));
+  else if(sortBy==='genre')filtered.sort((a,b)=>a.genre.localeCompare(b.genre)||(a.rank??0)-(b.rank??0));
+  else filtered.sort((a,b)=>(a.rank??0)-(b.rank??0));
 
   const shown=filtered.slice(0,80);
   document.getElementById('gamesCountLabel').textContent=`${shown.length} shown · ${gamesCatalog.length} titles`;
@@ -325,6 +332,7 @@ async function initGamesLibrary(){
 
 document.getElementById('gamesSearchInput').addEventListener('input',()=>{switchGamesTab('library');renderGamesCatalog()});
 document.getElementById('gamesConsoleFilter').addEventListener('change',()=>{switchGamesTab('library');renderGamesCatalog()});
+document.getElementById('gamesSortSelect').addEventListener('change',()=>{switchGamesTab('library');renderGamesCatalog()});
 
 let emuBlobUrl=null,swfBlobUrl=null;
 function bootConsoleRom(file){
