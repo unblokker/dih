@@ -1,3 +1,5 @@
+const INCLUDE_RETROBREWS = false; // Set to true if you also want the remote retrobrews homebrew list
+
 export const CONSOLE_SOURCES = [
   {
     id: 'nes',
@@ -12,6 +14,13 @@ export const CONSOLE_SOURCES = [
     core: 'snes',
     baseUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/snes-games@master/',
     exts: ['.sfc', '.smc', '.fig', '.zip']
+  },
+  {
+    id: 'n64',
+    label: 'Nintendo 64',
+    core: 'n64',
+    baseUrl: '',
+    exts: ['.z64', '.n64', '.v64', '.zip']
   },
   {
     id: 'gba',
@@ -37,8 +46,10 @@ export const CONSOLE_SOURCES = [
 ];
 
 const romUrl = (file) => new URL(`/roms/${file}`, window.location.origin).href;
+const boxArt = (system, file) =>
+  `https://thumbnails.libretro.com/${encodeURIComponent(system)}/Named_Boxarts/${encodeURIComponent(file)}`;
 
-// Self-hosted ROM entries: place your own legally obtained ROM files in public/roms/
+// Curated game library: place matching ROM files in public/roms/
 export const LOCAL_GAMES = [
   {
     title: 'Super Mario 64',
@@ -48,7 +59,7 @@ export const LOCAL_GAMES = [
     desc: 'Self-hosted ROM (/roms/sm64.z64)',
     core: 'n64',
     romUrl: romUrl('sm64.z64'),
-    imgUrl: ''
+    imgUrl: boxArt('Nintendo - Nintendo 64', 'Super Mario 64 (USA).png')
   },
   {
     title: 'Mario Kart 64',
@@ -58,7 +69,37 @@ export const LOCAL_GAMES = [
     desc: 'Self-hosted ROM (/roms/mk64.z64)',
     core: 'n64',
     romUrl: romUrl('mk64.z64'),
-    imgUrl: ''
+    imgUrl: boxArt('Nintendo - Nintendo 64', 'Mario Kart 64 (USA).png')
+  },
+  {
+    title: 'Paper Mario',
+    consoleId: 'n64',
+    consoleLabel: 'Nintendo 64',
+    genre: 'RPG',
+    desc: 'Self-hosted ROM (/roms/papermario.z64)',
+    core: 'n64',
+    romUrl: romUrl('papermario.z64'),
+    imgUrl: boxArt('Nintendo - Nintendo 64', 'Paper Mario (USA).png')
+  },
+  {
+    title: 'Mario Party',
+    consoleId: 'n64',
+    consoleLabel: 'Nintendo 64',
+    genre: 'Party',
+    desc: 'Self-hosted ROM (/roms/marioparty.z64)',
+    core: 'n64',
+    romUrl: romUrl('marioparty.z64'),
+    imgUrl: boxArt('Nintendo - Nintendo 64', 'Mario Party (USA).png')
+  },
+  {
+    title: 'Mario Party 2',
+    consoleId: 'n64',
+    consoleLabel: 'Nintendo 64',
+    genre: 'Party',
+    desc: 'Self-hosted ROM (/roms/marioparty2.z64)',
+    core: 'n64',
+    romUrl: romUrl('marioparty2.z64'),
+    imgUrl: boxArt('Nintendo - Nintendo 64', 'Mario Party 2 (USA).png')
   },
   {
     title: 'Super Mario World',
@@ -68,7 +109,17 @@ export const LOCAL_GAMES = [
     desc: 'Self-hosted ROM (/roms/smw.sfc)',
     core: 'snes',
     romUrl: romUrl('smw.sfc'),
-    imgUrl: ''
+    imgUrl: boxArt('Nintendo - Super Nintendo Entertainment System', 'Super Mario World (USA).png')
+  },
+  {
+    title: "Super Mario World 2: Yoshi's Island",
+    consoleId: 'snes',
+    consoleLabel: 'Super Nintendo',
+    genre: 'Platformer',
+    desc: 'Self-hosted ROM (/roms/yoshisisland.sfc)',
+    core: 'snes',
+    romUrl: romUrl('yoshisisland.sfc'),
+    imgUrl: boxArt('Nintendo - Super Nintendo Entertainment System', "Super Mario World 2 - Yoshi's Island (Europe) (En,Fr,De) (Rev 1).png")
   },
   {
     title: 'Super Mario Kart',
@@ -78,7 +129,17 @@ export const LOCAL_GAMES = [
     desc: 'Self-hosted ROM (/roms/smk.sfc)',
     core: 'snes',
     romUrl: romUrl('smk.sfc'),
-    imgUrl: ''
+    imgUrl: boxArt('Nintendo - Super Nintendo Entertainment System', 'Super Mario Kart (Europe).png')
+  },
+  {
+    title: 'Super Mario All-Stars + Super Mario World',
+    consoleId: 'snes',
+    consoleLabel: 'Super Nintendo',
+    genre: 'Platformer',
+    desc: 'Self-hosted ROM (/roms/smas_smw.sfc)',
+    core: 'snes',
+    romUrl: romUrl('smas_smw.sfc'),
+    imgUrl: boxArt('Nintendo - Super Nintendo Entertainment System', 'Super Mario All-Stars + Super Mario World (USA).png')
   },
   {
     title: 'Super Mario Bros.',
@@ -88,7 +149,17 @@ export const LOCAL_GAMES = [
     desc: 'Self-hosted ROM (/roms/smb.nes)',
     core: 'nes',
     romUrl: romUrl('smb.nes'),
-    imgUrl: ''
+    imgUrl: boxArt('Nintendo - Nintendo Entertainment System', 'Super Mario Bros. (World).png')
+  },
+  {
+    title: 'Super Mario Bros. 2',
+    consoleId: 'nes',
+    consoleLabel: 'Nintendo NES',
+    genre: 'Platformer',
+    desc: 'Self-hosted ROM (/roms/smb2.nes)',
+    core: 'nes',
+    romUrl: romUrl('smb2.nes'),
+    imgUrl: boxArt('Nintendo - Nintendo Entertainment System', 'Super Mario Bros. 2 (USA).png')
   },
   {
     title: 'Super Mario Bros. 3',
@@ -98,7 +169,7 @@ export const LOCAL_GAMES = [
     desc: 'Self-hosted ROM (/roms/smb3.nes)',
     core: 'nes',
     romUrl: romUrl('smb3.nes'),
-    imgUrl: ''
+    imgUrl: boxArt('Nintendo - Nintendo Entertainment System', 'Super Mario Bros. 3 (USA).png')
   },
   {
     title: 'Mario Kart: Super Circuit',
@@ -108,37 +179,47 @@ export const LOCAL_GAMES = [
     desc: 'Self-hosted ROM (/roms/mksc.gba)',
     core: 'gba',
     romUrl: romUrl('mksc.gba'),
-    imgUrl: ''
+    imgUrl: boxArt('Nintendo - Game Boy Advance', 'Mario Kart - Super Circuit (Europe).png')
+  },
+  {
+    title: 'Super Mario Land',
+    consoleId: 'gb',
+    consoleLabel: 'Game Boy / Color',
+    genre: 'Platformer',
+    desc: 'Self-hosted ROM (/roms/sml.gb)',
+    core: 'gb',
+    romUrl: romUrl('sml.gb'),
+    imgUrl: boxArt('Nintendo - Game Boy', 'Super Mario Land (World).png')
+  },
+  {
+    title: 'Super Mario Land 2: 6 Golden Coins',
+    consoleId: 'gb',
+    consoleLabel: 'Game Boy / Color',
+    genre: 'Platformer',
+    desc: 'Self-hosted ROM (/roms/sml2.gb)',
+    core: 'gb',
+    romUrl: romUrl('sml2.gb'),
+    imgUrl: boxArt('Nintendo - Game Boy', 'Super Mario Land 2 - 6 Golden Coins (USA, Europe).png')
   }
-];
-
-export const FALLBACK_GAMES = [
-  { title: 'Astrohawk', consoleId: 'snes', consoleLabel: 'Super Nintendo', genre: 'Shooter', core: 'snes', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/snes-games@master/astrohawk.smc', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/snes-games@master/astrohawk.png' },
-  { title: 'Hilda', consoleId: 'snes', consoleLabel: 'Super Nintendo', genre: 'Adventure', core: 'snes', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/snes-games@master/hilda.sfc', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/snes-games@master/hilda.png' },
-  { title: '3 Weeks in Paradise', consoleId: 'gba', consoleLabel: 'Game Boy Advance', genre: 'Puzzle', core: 'gba', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gba-games@master/3weeksinparadise.gba', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gba-games@master/3weeksinparadise.png' },
-  { title: 'A Werewolf Tale', consoleId: 'gba', consoleLabel: 'Game Boy Advance', genre: 'Platformer', core: 'gba', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gba-games@master/awerewolftale.gba', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gba-games@master/awerewolftale.png' },
-  { title: 'Memory Muncha', consoleId: 'gba', consoleLabel: 'Game Boy Advance', genre: 'Puzzle', core: 'gba', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gba-games@master/memorymuncha.gba', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gba-games@master/memorymuncha.png' },
-  { title: 'Blastah', consoleId: 'gb', consoleLabel: 'Game Boy / Color', genre: 'Arcade', core: 'gb', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/blastah.gb', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/blastah.png' },
-  { title: 'Brickster', consoleId: 'gb', consoleLabel: 'Game Boy / Color', genre: 'Arcade', core: 'gb', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/brickster.gbc', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/brickster.png' },
-  { title: 'Burly Bear', consoleId: 'gb', consoleLabel: 'Game Boy / Color', genre: 'Action', core: 'gb', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/burly.gbc', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/burly.png' },
-  { title: 'Combat Soccer', consoleId: 'gb', consoleLabel: 'Game Boy / Color', genre: 'Sports', core: 'gb', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/combatsoccer.gbc', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/combatsoccer.png' },
-  { title: 'Geometrix', consoleId: 'gb', consoleLabel: 'Game Boy / Color', genre: 'Puzzle', core: 'gb', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/geometrix.gbc', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/geometrix.png' },
-  { title: 'Initial D', consoleId: 'gb', consoleLabel: 'Game Boy / Color', genre: 'Racing', core: 'gb', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/initiald.gbc', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/initiald.png' },
-  { title: 'Klondike', consoleId: 'gb', consoleLabel: 'Game Boy / Color', genre: 'Card', core: 'gb', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/klondike.gbc', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/klondike.png' },
-  { title: 'Poke Da Mon', consoleId: 'gb', consoleLabel: 'Game Boy / Color', genre: 'Arcade', core: 'gb', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/pokedamon.gbc', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/pokedamon.png' },
-  { title: 'uCity', consoleId: 'gb', consoleLabel: 'Game Boy / Color', genre: 'Simulation', core: 'gb', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/ucity.gbc', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/ucity.png' },
-  { title: 'GenPoker', consoleId: 'segaMD', consoleLabel: 'Sega Genesis', genre: 'Card', core: 'segaMD', romUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/md-games@master/genpoker.bin', imgUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/md-games@master/genpoker.png' }
 ];
 
 let cachedCatalog = null;
 
 export async function fetchConsoleGames() {
   if (cachedCatalog) return cachedCatalog;
+
+  const sortedLocal = [...LOCAL_GAMES].sort((a, b) => a.title.localeCompare(b.title));
+  if (!INCLUDE_RETROBREWS) {
+    cachedCatalog = sortedLocal;
+    return cachedCatalog;
+  }
+
   const parser = new DOMParser();
   const all = [];
 
   const results = await Promise.allSettled(
     CONSOLE_SOURCES.map(async (src) => {
+      if (!src.baseUrl) return [];
       const r = await fetch(src.baseUrl + 'gamelist.xml');
       if (!r.ok) return [];
       const xmlText = await r.text();
@@ -174,7 +255,7 @@ export async function fetchConsoleGames() {
     }
   }
 
-  const baseList = all.length > 0 ? all : FALLBACK_GAMES;
-  cachedCatalog = [...LOCAL_GAMES, ...baseList].sort((a, b) => a.title.localeCompare(b.title));
+  const sortedRemote = all.sort((a, b) => a.title.localeCompare(b.title));
+  cachedCatalog = [...sortedLocal, ...sortedRemote];
   return cachedCatalog;
 }
