@@ -1,18 +1,18 @@
-const INCLUDE_RETROBREWS = false; // Set to true if you also want the remote retrobrews homebrew list
+const retrobrewsBase = (repo) => new URL(`/api/retrobrews/${repo}/`, window.location.origin).href;
 
 export const CONSOLE_SOURCES = [
   {
     id: 'nes',
     label: 'Nintendo NES',
     core: 'nes',
-    baseUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/nes-games@master/',
+    baseUrl: retrobrewsBase('nes-games'),
     exts: ['.nes', '.unf', '.zip']
   },
   {
     id: 'snes',
     label: 'Super Nintendo',
     core: 'snes',
-    baseUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/snes-games@master/',
+    baseUrl: retrobrewsBase('snes-games'),
     exts: ['.sfc', '.smc', '.fig', '.zip']
   },
   {
@@ -26,21 +26,21 @@ export const CONSOLE_SOURCES = [
     id: 'gba',
     label: 'Game Boy Advance',
     core: 'gba',
-    baseUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gba-games@master/',
+    baseUrl: retrobrewsBase('gba-games'),
     exts: ['.gba', '.zip']
   },
   {
     id: 'gb',
     label: 'Game Boy / Color',
     core: 'gb',
-    baseUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/gbc-games@master/',
+    baseUrl: retrobrewsBase('gbc-games'),
     exts: ['.gb', '.gbc', '.zip']
   },
   {
     id: 'segaMD',
     label: 'Sega Genesis',
     core: 'segaMD',
-    baseUrl: 'https://cdn.jsdelivr.net/gh/retrobrews/md-games@master/',
+    baseUrl: retrobrewsBase('md-games'),
     exts: ['.md', '.bin', '.gen', '.zip']
   }
 ];
@@ -49,7 +49,6 @@ const romUrl = (file) => new URL(`/roms/${file}`, window.location.origin).href;
 const boxArt = (sys, file, alt = '') =>
   `/api/boxart?sys=${encodeURIComponent(sys)}&file=${encodeURIComponent(file)}${alt ? `&alt=${encodeURIComponent(alt)}` : ''}`;
 
-// Curated game library: place matching ROM files in public/roms/
 export const LOCAL_GAMES = [
   {
     title: 'Super Mario 64',
@@ -227,55 +226,6 @@ let cachedCatalog = null;
 
 export async function fetchConsoleGames() {
   if (cachedCatalog) return cachedCatalog;
-
-  const sortedLocal = [...LOCAL_GAMES].sort((a, b) => a.title.localeCompare(b.title));
-  if (!INCLUDE_RETROBREWS) {
-    cachedCatalog = sortedLocal;
-    return cachedCatalog;
-  }
-
-  const parser = new DOMParser();
-  const all = [];
-
-  const results = await Promise.allSettled(
-    CONSOLE_SOURCES.map(async (src) => {
-      if (!src.baseUrl) return [];
-      const r = await fetch(src.baseUrl + 'gamelist.xml');
-      if (!r.ok) return [];
-      const xmlText = await r.text();
-      const doc = parser.parseFromString(xmlText, 'text/xml');
-      const items = [];
-      doc.querySelectorAll('game').forEach((node) => {
-        const rawPath = (node.querySelector('path')?.textContent || '').trim().replace(/^\.\//, '');
-        const lower = rawPath.toLowerCase();
-        if (!rawPath || !src.exts.some((e) => lower.endsWith(e))) return;
-        const name = (node.querySelector('name')?.textContent || rawPath).trim();
-        const rawImg = (node.querySelector('image')?.textContent || '').trim().replace(/^\.\//, '');
-        const rawGenre = (node.querySelector('genre')?.textContent || '').trim();
-        const genre = rawGenre && rawGenre.toLowerCase() !== name.toLowerCase() ? rawGenre : 'Homebrew';
-        const desc = (node.querySelector('desc')?.textContent || '').trim();
-        items.push({
-          title: name,
-          consoleId: src.id,
-          consoleLabel: src.label,
-          genre,
-          desc,
-          core: src.core,
-          romUrl: src.baseUrl + encodeURI(rawPath),
-          imgUrl: rawImg ? src.baseUrl + encodeURI(rawImg) : '',
-        });
-      });
-      return items;
-    })
-  );
-
-  for (const res of results) {
-    if (res.status === 'fulfilled' && Array.isArray(res.value)) {
-      all.push(...res.value);
-    }
-  }
-
-  const sortedRemote = all.sort((a, b) => a.title.localeCompare(b.title));
-  cachedCatalog = [...sortedLocal, ...sortedRemote];
+  cachedCatalog = [...LOCAL_GAMES].sort((a, b) => a.title.localeCompare(b.title));
   return cachedCatalog;
 }
