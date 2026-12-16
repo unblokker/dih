@@ -275,6 +275,7 @@ async function romExists(url){
 
 function launchEmulatorIntoStage(stageEl,core,gameUrl,gameTitle){
   stageEl.textContent='';
+  const ejsDataPath=new URL('/sources/emulatorjs/data/',window.location.origin).href;
   const iframe=document.createElement('iframe');
   iframe.setAttribute('allow','fullscreen; gamepad; autoplay');
   iframe.srcdoc=`<!DOCTYPE html><html><head><style>html,body,#game{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head><body><div id="game"></div><script>
@@ -282,8 +283,8 @@ function launchEmulatorIntoStage(stageEl,core,gameUrl,gameTitle){
     window.EJS_core=${JSON.stringify(core)};
     window.EJS_gameUrl=${JSON.stringify(gameUrl)};
     window.EJS_gameName=${JSON.stringify(gameTitle)};
-    window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/';
-  <\/script><script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script></body></html>`;
+    window.EJS_pathtodata=${JSON.stringify(ejsDataPath)};
+  <\/script><script src="${ejsDataPath}loader.js"><\/script></body></html>`;
   stageEl.appendChild(iframe);
 }
 
