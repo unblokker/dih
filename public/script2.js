@@ -275,7 +275,7 @@ async function romExists(url){
 
 function launchEmulatorIntoStage(stageEl,core,gameUrl,gameTitle){
   stageEl.textContent='';
-  const ejsDataPath=new URL('/sources/emulatorjs/data/',window.location.origin).href;
+  const ejsDataPath=new URL('/api/emu/',window.location.origin).href;
   const iframe=document.createElement('iframe');
   iframe.setAttribute('allow','fullscreen; gamepad; autoplay');
   iframe.srcdoc=`<!DOCTYPE html><html><head><style>html,body,#game{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head><body><div id="game"></div><script>
