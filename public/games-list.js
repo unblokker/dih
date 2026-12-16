@@ -1,18 +1,18 @@
-const retrobrewsBase = (repo) => new URL(`/api/retrobrews/${repo}/`, window.location.origin).href;
+const localSourceBase = (folder) => new URL(`/sources/${folder}/`, window.location.origin).href;
 
 export const CONSOLE_SOURCES = [
   {
     id: 'nes',
     label: 'Nintendo NES',
     core: 'nes',
-    baseUrl: retrobrewsBase('nes-games'),
+    baseUrl: localSourceBase('nes-games'),
     exts: ['.nes', '.unf', '.zip']
   },
   {
     id: 'snes',
     label: 'Super Nintendo',
     core: 'snes',
-    baseUrl: retrobrewsBase('snes-games'),
+    baseUrl: localSourceBase('snes-games'),
     exts: ['.sfc', '.smc', '.fig', '.zip']
   },
   {
@@ -26,21 +26,21 @@ export const CONSOLE_SOURCES = [
     id: 'gba',
     label: 'Game Boy Advance',
     core: 'gba',
-    baseUrl: retrobrewsBase('gba-games'),
+    baseUrl: localSourceBase('gba-games'),
     exts: ['.gba', '.zip']
   },
   {
     id: 'gb',
     label: 'Game Boy / Color',
     core: 'gb',
-    baseUrl: retrobrewsBase('gbc-games'),
+    baseUrl: localSourceBase('gbc-games'),
     exts: ['.gb', '.gbc', '.zip']
   },
   {
     id: 'segaMD',
     label: 'Sega Genesis',
     core: 'segaMD',
-    baseUrl: retrobrewsBase('md-games'),
+    baseUrl: localSourceBase('md-games'),
     exts: ['.md', '.bin', '.gen', '.zip']
   }
 ];
@@ -431,8 +431,59 @@ export const LOCAL_GAMES = [
 
 let cachedCatalog = null;
 
+function encodeRelPath(p) {
+  return p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+}
+
 export async function fetchConsoleGames() {
   if (cachedCatalog) return cachedCatalog;
-  cachedCatalog = LOCAL_GAMES.map((g, idx) => ({ ...g, rank: idx }));
+
+  const parser = new DOMParser();
+  const sourceGames = [];
+
+  const results = await Promise.allSettled(
+    CONSOLE_SOURCES.map(async (src) => {
+      if (!src.baseUrl) return [];
+      const r = await fetch(src.baseUrl + 'gamelist.xml', { cache: 'no-store' });
+      if (!r.ok) return [];
+      const ct = (r.headers.get('content-type') || '').toLowerCase();
+      if (ct.includes('text/html')) return [];
+      const xmlText = await r.text();
+      const doc = parser.parseFromString(xmlText, 'text/xml');
+      const items = [];
+      doc.querySelectorAll('game').forEach((node) => {
+        const rawPath = (node.querySelector('path')?.textContent || '').trim().replace(/^\.\//, '');
+        const lower = rawPath.toLowerCase();
+        if (!rawPath || !src.exts.some((e) => lower.endsWith(e))) return;
+        const name = (node.querySelector('name')?.textContent || rawPath).trim();
+        const rawImg = (node.querySelector('image')?.textContent || '').trim().replace(/^\.\//, '');
+        const rawGenre = (node.querySelector('genre')?.textContent || '').trim();
+        const genre = rawGenre && rawGenre.toLowerCase() !== name.toLowerCase() ? rawGenre : 'Homebrew';
+        const desc = (node.querySelector('desc')?.textContent || '').trim();
+        items.push({
+          title: name,
+          consoleId: src.id,
+          consoleLabel: src.label,
+          genre,
+          desc,
+          core: src.core,
+          romUrl: src.baseUrl + encodeRelPath(rawPath),
+          imgUrl: rawImg ? src.baseUrl + encodeRelPath(rawImg) : '',
+        });
+      });
+      return items;
+    })
+  );
+
+  for (const res of results) {
+    if (res.status === 'fulfilled' && Array.isArray(res.value)) {
+      sourceGames.push(...res.value);
+    }
+  }
+
+  sourceGames.sort((a, b) => a.title.localeCompare(b.title));
+
+  const combined = [...LOCAL_GAMES, ...sourceGames];
+  cachedCatalog = combined.map((g, idx) => ({ ...g, rank: idx }));
   return cachedCatalog;
 }
