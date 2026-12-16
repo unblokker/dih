@@ -12,8 +12,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden}
 body{background:#0a0a0f;font-family:'Courier New',monospace;color:#e0e0e0;display:flex;flex-direction:column;height:100vh}
-body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(120,0,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(120,0,255,.06) 1px,transparent 1px);background-size:40px 40px;animation:gridPulse 5s ease-in-out infinite;pointer-events:none;z-index:0}
-@keyframes gridPulse{0%,100%{opacity:.3}50%{opacity:.7}}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(120,0,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(120,0,255,.06) 1px,transparent 1px);background-size:40px 40px;opacity:.45;pointer-events:none;z-index:0}
 
 .auth-overlay,.modal-overlay{position:fixed;inset:0;background:rgba(10,10,15,.92);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:9999;opacity:0;pointer-events:none;transition:opacity .25s ease;padding:16px}
 .auth-overlay.show,.modal-overlay.show{opacity:1;pointer-events:all}
@@ -736,7 +735,10 @@ SETTINGS
 <div class="emu-player-bar">
 <button class="secondary-btn" id="libBackBtn">&larr; Back to Library</button>
 <span id="libNowPlaying" style="font-size:13px;color:#c4b5fd;font-weight:bold"></span>
+<div style="display:flex;gap:8px">
+<button class="secondary-btn" id="libBoostBtn" title="Open in dedicated multi-threaded tab for faster N64 speed">Boost Tab (2x)</button>
 <button class="secondary-btn" id="libFsBtn">Fullscreen</button>
+</div>
 </div>
 <div class="emu-stage" id="libPlayerStage"></div>
 </div>
