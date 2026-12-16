@@ -62,16 +62,6 @@ export const LOCAL_GAMES = [
     imgUrl: boxArt('Nintendo - Nintendo 64', 'Super Mario 64 (USA).png')
   },
   {
-    title: 'The Legend of Zelda: Ocarina of Time',
-    consoleId: 'n64',
-    consoleLabel: 'Nintendo 64',
-    genre: 'Adventure',
-    desc: 'Self-hosted ROM (/roms/oot.z64)',
-    core: 'n64',
-    romUrl: romUrl('oot.z64'),
-    imgUrl: boxArt('Nintendo - Nintendo 64', 'Legend of Zelda, The - Ocarina of Time (USA).png')
-  },
-  {
     title: 'Mario Kart 64',
     consoleId: 'n64',
     consoleLabel: 'Nintendo 64',
@@ -274,26 +264,6 @@ export const LOCAL_GAMES = [
     core: 'n64',
     romUrl: romUrl('banjokazooie.z64'),
     imgUrl: boxArt('Nintendo - Nintendo 64', 'Banjo-Kazooie (USA).png')
-  },
-  {
-    title: 'Paper Mario',
-    consoleId: 'n64',
-    consoleLabel: 'Nintendo 64',
-    genre: 'RPG',
-    desc: 'Self-hosted ROM (/roms/papermario.z64)',
-    core: 'n64',
-    romUrl: romUrl('papermario.z64'),
-    imgUrl: boxArt('Nintendo - Nintendo 64', 'Paper Mario (USA).png')
-  },
-  {
-    title: 'Mario Party',
-    consoleId: 'n64',
-    consoleLabel: 'Nintendo 64',
-    genre: 'Party',
-    desc: 'Self-hosted ROM (/roms/marioparty.z64)',
-    core: 'n64',
-    romUrl: romUrl('marioparty.z64'),
-    imgUrl: boxArt('Nintendo - Nintendo 64', 'Mario Party (USA).png')
   },
   {
     title: "Super Mario World 2: Yoshi's Island",
