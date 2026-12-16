@@ -237,7 +237,7 @@ document.getElementById('hubAvatar').addEventListener('click',()=>callbacks.onUs
 document.getElementById('hubInfo').addEventListener('click',()=>callbacks.onUserProfileClick?.());
 
 /* ==================== GAMES LIBRARY & EMULATORS ==================== */
-let gamesCatalog=[],libLoadSeq=0;
+let gamesCatalog=[],libLoadSeq=0,activeLibGame=null;
 
 function switchGamesTab(gtab){
   document.querySelectorAll('.games-tab').forEach(x=>x.classList.toggle('active',x.dataset.gtab===gtab));
@@ -284,12 +284,20 @@ function launchEmulatorIntoStage(stageEl,core,gameUrl,gameTitle){
     window.EJS_gameUrl=${JSON.stringify(gameUrl)};
     window.EJS_gameName=${JSON.stringify(gameTitle)};
     window.EJS_pathtodata=${JSON.stringify(ejsDataPath)};
+    window.EJS_threads=!!window.crossOriginIsolated;
+    window.EJS_defaultOptions={
+      'vsync':'disabled',
+      'shader':'disabled',
+      'webgl2Enabled':'enabled',
+      'save-state-location':'browser'
+    };
   <\/script><script src="${ejsDataPath}loader.js"><\/script></body></html>`;
   stageEl.appendChild(iframe);
 }
 
 async function playCatalogGame(game){
   const seq=++libLoadSeq;
+  activeLibGame=null;
   const stage=document.getElementById('libPlayerStage');
   switchGamesTab('library');
   document.getElementById('libBrowseView').style.display='none';
@@ -305,14 +313,23 @@ async function playCatalogGame(game){
     showToast('Game is not up yet');
     return;
   }
+  activeLibGame=game;
   launchEmulatorIntoStage(stage,game.core,game.romUrl,game.title);
 }
 
 document.getElementById('libBackBtn').addEventListener('click',()=>{
   libLoadSeq++;
+  activeLibGame=null;
   document.getElementById('libPlayerStage').textContent='';
   document.getElementById('libPlayerView').classList.remove('active');
   document.getElementById('libBrowseView').style.display='block';
+});
+document.getElementById('libBoostBtn').addEventListener('click',()=>{
+  if(!activeLibGame){showToast('Wait for ROM to load first');return}
+  let romPath=activeLibGame.romUrl;
+  try{romPath=new URL(activeLibGame.romUrl).pathname}catch{}
+  const qs=new URLSearchParams({core:activeLibGame.core,rom:romPath,title:activeLibGame.title});
+  window.open('/emu.html?'+qs.toString(),'_blank');
 });
 document.getElementById('libFsBtn').addEventListener('click',()=>{
   const st=document.getElementById('libPlayerStage');
