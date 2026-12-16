@@ -362,6 +362,48 @@ app.get("/api/retrobrews/:repo/*", async (req, res) => {
   return res.status(404).send("Retrobrews asset not found");
 });
 
+/* ==================== EMULATORJS PROXY ==================== */
+const EMU_MIME = {
+  ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".wasm": "application/wasm",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".data": "application/octet-stream",
+  ".mem": "application/octet-stream",
+};
+
+app.get("/api/emu/*", async (req, res) => {
+  const relPath = String(req.params[0] || "").trim();
+  if (
+    !relPath ||
+    relPath.length > 250 ||
+    relPath.startsWith("/") ||
+    relPath.includes("..") ||
+    relPath.includes("\\") ||
+    relPath.includes("\0")
+  ) {
+    return res.status(400).send("Invalid emulator path");
+  }
+
+  const ext = path.posix.extname(relPath.toLowerCase());
+  const encodedPath = relPath.split("/").filter(Boolean).map(encodeURIComponent).join("/");
+  const url = `https://cdn.emulatorjs.org/stable/data/${encodedPath}`;
+
+  try {
+    const r = await fetch(url, { headers: { "User-Agent": "PixelatedApp/1.0" } });
+    if (!r.ok) return res.status(r.status).send("Emulator asset not found");
+    const buf = Buffer.from(await r.arrayBuffer());
+    res.setHeader("Content-Type", EMU_MIME[ext] || r.headers.get("content-type") || "application/octet-stream");
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    return res.send(buf);
+  } catch {
+    return res.status(502).send("Failed to load emulator asset");
+  }
+});
+
 /* ==================== GEMINI AI STREAMING & VISION ==================== */
 const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8";
 const tokenCache = new Map();
