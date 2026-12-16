@@ -76,6 +76,22 @@ app.get(["/", "/index.html"], (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
+app.get("/emu.html", (_req, res) => {
+  res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+  res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+  res.setHeader("Cache-Control", "no-cache");
+  res.sendFile(path.join(__dirname, "public", "emu.html"));
+});
+
+app.use("/roms", (_req, res, next) => {
+  res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+  next();
+});
+app.use("/sources", (_req, res, next) => {
+  res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+  next();
+});
+
 app.get("/assets/core/runtime.js", (_req, res) => {
   res.type("application/javascript");
   res.sendFile(path.join(coreDir, "scramjet.js"));
@@ -254,6 +270,8 @@ const ALLOWED_BOXART_SYSTEMS = new Set([
   "Sega - Mega Drive - Genesis",
 ]);
 
+const boxartCache = new Map();
+
 function isSafeBoxartFile(f) {
   return (
     typeof f === "string" &&
@@ -275,6 +293,15 @@ app.get("/api/boxart", async (req, res) => {
     return res.status(400).send("Invalid boxart parameters");
   }
 
+  const cacheKey = `${sys}|${file}|${alt}`;
+  const cached = boxartCache.get(cacheKey);
+  if (cached && cached.exp > Date.now()) {
+    if (!cached.buf) return res.status(404).send("Boxart not found");
+    res.setHeader("Content-Type", cached.type);
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    return res.send(cached.buf);
+  }
+
   const filesToTry = [file];
   if (alt && isSafeBoxartFile(alt)) filesToTry.push(alt);
 
@@ -287,14 +314,25 @@ app.get("/api/boxart", async (req, res) => {
 
   for (const url of urls) {
     try {
-      const r = await fetch(url, { headers: { "User-Agent": "PixelatedApp/1.0" } });
+      const r = await fetch(url, {
+        headers: { "User-Agent": "PixelatedApp/1.0" },
+        signal: AbortSignal.timeout(4000),
+      });
       if (!r.ok) continue;
       const buf = Buffer.from(await r.arrayBuffer());
-      res.setHeader("Content-Type", r.headers.get("content-type") || "image/png");
+      const type = r.headers.get("content-type") || "image/png";
+      if (buf.length <= 500_000) {
+        if (boxartCache.size >= 100) boxartCache.clear();
+        boxartCache.set(cacheKey, { buf, type, exp: Date.now() + 3_600_000 });
+      }
+      res.setHeader("Content-Type", type);
       res.setHeader("Cache-Control", "public, max-age=86400");
       return res.send(buf);
     } catch {}
   }
+
+  if (boxartCache.size >= 100) boxartCache.clear();
+  boxartCache.set(cacheKey, { buf: null, type: "", exp: Date.now() + 300_000 });
   return res.status(404).send("Boxart not found");
 });
 
@@ -351,7 +389,10 @@ app.get("/api/retrobrews/:repo/*", async (req, res) => {
 
   for (const url of upstreamUrls) {
     try {
-      const r = await fetch(url, { headers: { "User-Agent": "PixelatedApp/1.0" } });
+      const r = await fetch(url, {
+        headers: { "User-Agent": "PixelatedApp/1.0" },
+        signal: AbortSignal.timeout(8000),
+      });
       if (!r.ok) continue;
       const buf = Buffer.from(await r.arrayBuffer());
       res.setHeader("Content-Type", RETROBREWS_MIME[ext] || "application/octet-stream");
@@ -375,6 +416,8 @@ const EMU_MIME = {
   ".mem": "application/octet-stream",
 };
 
+const emuCache = new Map();
+
 app.get("/api/emu/*", async (req, res) => {
   const relPath = String(req.params[0] || "").trim();
   if (
@@ -388,15 +431,32 @@ app.get("/api/emu/*", async (req, res) => {
     return res.status(400).send("Invalid emulator path");
   }
 
+  const cached = emuCache.get(relPath);
+  if (cached && cached.exp > Date.now()) {
+    res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+    res.setHeader("Content-Type", cached.type);
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    return res.send(cached.buf);
+  }
+
   const ext = path.posix.extname(relPath.toLowerCase());
   const encodedPath = relPath.split("/").filter(Boolean).map(encodeURIComponent).join("/");
   const url = `https://cdn.emulatorjs.org/stable/data/${encodedPath}`;
 
   try {
-    const r = await fetch(url, { headers: { "User-Agent": "PixelatedApp/1.0" } });
+    const r = await fetch(url, {
+      headers: { "User-Agent": "PixelatedApp/1.0" },
+      signal: AbortSignal.timeout(10000),
+    });
     if (!r.ok) return res.status(r.status).send("Emulator asset not found");
     const buf = Buffer.from(await r.arrayBuffer());
-    res.setHeader("Content-Type", EMU_MIME[ext] || r.headers.get("content-type") || "application/octet-stream");
+    const type = EMU_MIME[ext] || r.headers.get("content-type") || "application/octet-stream";
+    if (buf.length <= 2_500_000) {
+      if (emuCache.size >= 40) emuCache.clear();
+      emuCache.set(relPath, { buf, type, exp: Date.now() + 3_600_000 });
+    }
+    res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+    res.setHeader("Content-Type", type);
     res.setHeader("Cache-Control", "public, max-age=86400");
     return res.send(buf);
   } catch {
