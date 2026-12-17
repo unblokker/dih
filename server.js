@@ -464,10 +464,19 @@ app.get("/api/emu/*", async (req, res) => {
   }
 });
 
-/* ==================== GEMINI AI STREAMING & VISION ==================== */
+/* ==================== AI STREAMING & VISION (OPENROUTER + GEMINI) ==================== */
 const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8";
 const tokenCache = new Map();
 const aiRateLimit = new Map();
+
+const ALLOWED_OPENROUTER_MODELS = new Set([
+  "openrouter/free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "google/gemma-4-31b-it:free",
+  "z-ai/glm-5.3:free",
+  "meta/muse-ember-1.1:free",
+]);
 
 const ALLOWED_GEMINI_MODELS = new Set([
   "gemini-3.5-flash-lite",
@@ -534,6 +543,29 @@ function buildGeminiContents(messages) {
   return out;
 }
 
+function buildOpenRouterMessages(systemText, messages) {
+  const out = [{ role: "system", content: systemText }];
+  for (const m of messages) {
+    if (!m || (m.role !== "user" && m.role !== "assistant")) continue;
+    const text = typeof m.text === "string" ? m.text.trim().slice(0, 12000) : "";
+    const hasImg =
+      m.role === "user" &&
+      typeof m.image === "string" &&
+      /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(m.image) &&
+      m.image.length <= 6_000_000;
+
+    if (hasImg) {
+      const content = [];
+      if (text) content.push({ type: "text", text });
+      content.push({ type: "image_url", image_url: { url: m.image } });
+      out.push({ role: "user", content });
+    } else if (text) {
+      out.push({ role: m.role === "assistant" ? "assistant" : "user", content: text });
+    }
+  }
+  return out;
+}
+
 app.post("/api/ai", express.json({ limit: "4mb" }), async (req, res) => {
   try {
     const authHeader = req.headers.authorization || "";
@@ -543,18 +575,14 @@ app.post("/api/ai", express.json({ limit: "4mb" }), async (req, res) => {
     if (!checkAiRateLimit(user.localId)) return res.status(429).json({ error: "Rate limit exceeded. Wait a moment." });
 
     const { model, messages, persona, tabContext, stream } = req.body || {};
-    if (!ALLOWED_GEMINI_MODELS.has(model)) {
+    const isOpenRouter = ALLOWED_OPENROUTER_MODELS.has(model);
+    const isGemini = ALLOWED_GEMINI_MODELS.has(model);
+    if (!isOpenRouter && !isGemini) {
       return res.status(400).json({ error: "Unsupported AI model" });
     }
     if (!Array.isArray(messages) || messages.length === 0 || messages.length > 60) {
       return res.status(400).json({ error: "Invalid message history" });
     }
-
-    const contents = buildGeminiContents(messages);
-    if (contents.length === 0) return res.status(400).json({ error: "Empty prompt" });
-
-    const keys = (process.env.GEMINI_API_KEY || "").split(",").map((k) => k.trim()).filter(Boolean);
-    if (keys.length === 0) return res.status(500).json({ error: "GEMINI_API_KEY is not configured on the server" });
 
     let systemText = PERSONA_PROMPTS[persona] || PERSONA_PROMPTS.general;
     if (tabContext && typeof tabContext === "object" && typeof tabContext.url === "string") {
@@ -563,6 +591,108 @@ app.post("/api/ai", express.json({ limit: "4mb" }), async (req, res) => {
       const safeText = String(tabContext.text || "").slice(0, 6000);
       systemText += `\n\nThe user has an active webpage open:\nTitle: ${safeTitle}\nURL: ${safeUrl}\nPage Excerpt:\n${safeText}`;
     }
+
+    if (isOpenRouter) {
+      const orKeys = (process.env.OPENROUTER_API_KEY || "").split(",").map((k) => k.trim()).filter(Boolean);
+      if (orKeys.length === 0) return res.status(500).json({ error: "OPENROUTER_API_KEY is not configured on the server" });
+
+      const orMessages = buildOpenRouterMessages(systemText, messages);
+      if (orMessages.length <= 1) return res.status(400).json({ error: "Empty prompt" });
+
+      const referer = String(req.headers.origin || `https://${req.headers.host || "pixelated.app"}`).slice(0, 200);
+      const orPayload = {
+        model,
+        messages: orMessages,
+        temperature: 0.7,
+        max_tokens: 2048,
+        stream: !!stream,
+      };
+
+      if (stream) {
+        let upstream = null;
+        let lastErr = "OpenRouter stream failed";
+        for (const key of orKeys) {
+          const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${key}`,
+              "HTTP-Referer": referer,
+              "X-Title": "Pixelated AI",
+            },
+            body: JSON.stringify(orPayload),
+          });
+          if (r.ok && r.body) {
+            upstream = r;
+            break;
+          }
+          const errData = await r.json().catch(() => ({}));
+          lastErr = errData.error?.message || `HTTP ${r.status}`;
+          if (![429, 403, 502, 503].includes(r.status)) break;
+        }
+
+        if (!upstream) return res.status(502).json({ error: lastErr });
+
+        res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+        res.setHeader("Cache-Control", "no-cache, no-transform");
+        res.setHeader("Connection", "keep-alive");
+        res.flushHeaders?.();
+
+        const reader = upstream.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const line of lines) {
+              if (!line.startsWith("data:")) continue;
+              const jsonStr = line.slice(5).trim();
+              if (!jsonStr || jsonStr === "[DONE]") continue;
+              try {
+                const parsed = JSON.parse(jsonStr);
+                const chunk = parsed.choices?.[0]?.delta?.content || "";
+                if (chunk) {
+                  res.write(`data: ${JSON.stringify({ chunk })}\n\n`);
+                }
+              } catch {}
+            }
+          }
+        } finally {
+          res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+          res.end();
+        }
+        return;
+      }
+
+      let lastErr = "OpenRouter request failed";
+      for (const key of orKeys) {
+        const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${key}`,
+            "HTTP-Referer": referer,
+            "X-Title": "Pixelated AI",
+          },
+          body: JSON.stringify(orPayload),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (r.ok) return res.json({ text: data.choices?.[0]?.message?.content || "(no response)" });
+        lastErr = data.error?.message || `HTTP ${r.status}`;
+        if (![429, 403, 502, 503].includes(r.status)) break;
+      }
+      return res.status(502).json({ error: lastErr });
+    }
+
+    const contents = buildGeminiContents(messages);
+    if (contents.length === 0) return res.status(400).json({ error: "Empty prompt" });
+
+    const keys = (process.env.GEMINI_API_KEY || "").split(",").map((k) => k.trim()).filter(Boolean);
+    if (keys.length === 0) return res.status(500).json({ error: "GEMINI_API_KEY is not configured on the server" });
 
     const payload = {
       systemInstruction: { parts: [{ text: systemText }] },
