@@ -644,7 +644,9 @@ function renderAiChatsList(){
   const list=document.getElementById('aiChatList');list.textContent='';
   aiChatsList.forEach(chat=>{
     const item=document.createElement('div');item.className='ai-chat-item'+(chat.id===activeAiChatId?' active':'');
-    item.onclick=()=>{activeAiChatId=chat.id;aiHistory=Array.isArray(chat.messages)?chat.messages.slice():[];if(chat.model)document.getElementById('aiModelSelect').value=chat.model;renderAiMessagesList(aiHistory);renderAiChatsList()};
+    item.onclick=()=>{activeAiChatId=chat.id;aiHistory=Array.isArray(chat.messages)?chat.messages.slice():[];const ms=document.getElementById('aiModelSelect');
+if(chat.model&&[...ms.options].some(o=>o.value===chat.model))ms.value=chat.model;
+else ms.value='openrouter/free';renderAiMessagesList(aiHistory);renderAiChatsList()};
     const title=document.createElement('span');title.className='ai-chat-title';title.textContent=chat.title||'New Chat';
     const ren=document.createElement('button');ren.className='ai-chat-btn';ren.textContent='✎';ren.title='Rename';
     ren.onclick=async e=>{e.stopPropagation();const nt=prompt('Rename chat:',chat.title||'New Chat');if(nt&&nt.trim()&&currentUser)await updateDoc(doc(db,'users',currentUser.uid,'aiChats',chat.id),{title:nt.trim().slice(0,120),updatedAt:serverTimestamp()})};
