@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link id="faviconLink" rel="icon" href="data:,">
 <title>Pixelated</title>
+<link rel="stylesheet" href="/api/katex/katex.min.css">
+<script defer src="/api/katex/katex.min.js"></script>
 <script src="/assets/core/runtime.js"></script>
 <script src="/assets/ctrl/api.js"></script>
 <script src="/assets/lib/utils.js"></script>
@@ -287,6 +289,9 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(1
 .ai-content ul,.ai-content ol{margin:6px 0 6px 20px}
 .ai-content h1,.ai-content h2,.ai-content h3{color:#67e8f9;margin:8px 0 4px;font-size:14px}
 .ai-content p{margin:4px 0}
+.ai-content .math-block{margin:10px 0;padding:10px 12px;background:rgba(6,182,212,.06);border:1px solid rgba(6,182,212,.2);border-radius:8px;overflow-x:auto;text-align:center}
+.ai-content .katex{font-size:1.06em;color:#f1f5f9}
+.ai-content .katex-display{margin:0;overflow-x:auto;overflow-y:hidden}
 .ai-ctx-bar{display:none;align-items:center;justify-content:space-between;padding:6px 14px;background:rgba(6,182,212,.12);border-top:1px solid rgba(6,182,212,.25);font-size:11px;color:#67e8f9}
 .ai-ctx-bar.show{display:flex}
 .ai-input-row{display:flex;gap:8px;padding:12px 16px;border-top:1px solid rgba(6,182,212,.2);background:rgba(15,15,25,.95);align-items:center}
