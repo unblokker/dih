@@ -464,7 +464,7 @@ app.get("/api/emu/*", async (req, res) => {
   }
 });
 
-/* ==================== AI STREAMING & VISION (OPENROUTER + GEMINI) ==================== */
+/* ==================== AI STREAMING & VISION (OPENROUTER + OPENAI + GEMINI) ==================== */
 const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8";
 const tokenCache = new Map();
 const aiRateLimit = new Map();
@@ -476,6 +476,14 @@ const ALLOWED_OPENROUTER_MODELS = new Set([
   "google/gemma-4-31b-it:free",
   "z-ai/glm-5.3:free",
   "meta/muse-ember-1.1:free",
+]);
+
+const ALLOWED_OPENAI_MODELS = new Set([
+  "gpt-6-luna",
+  "gpt-6.2-sol",
+  "gpt-6.3-astra",
+  "gpt-5-mini",
+  "gpt-4o-mini",
 ]);
 
 const ALLOWED_GEMINI_MODELS = new Set([
@@ -543,7 +551,7 @@ function buildGeminiContents(messages) {
   return out;
 }
 
-function buildOpenRouterMessages(systemText, messages) {
+function buildChatCompletionsMessages(systemText, messages) {
   const out = [{ role: "system", content: systemText }];
   for (const m of messages) {
     if (!m || (m.role !== "user" && m.role !== "assistant")) continue;
@@ -566,6 +574,41 @@ function buildOpenRouterMessages(systemText, messages) {
   return out;
 }
 
+async function pipeOpenAICompatibleStream(upstream, res) {
+  res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders?.();
+
+  const reader = upstream.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+      for (const line of lines) {
+        if (!line.startsWith("data:")) continue;
+        const jsonStr = line.slice(5).trim();
+        if (!jsonStr || jsonStr === "[DONE]") continue;
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const chunk = parsed.choices?.[0]?.delta?.content || "";
+          if (chunk) {
+            res.write(`data: ${JSON.stringify({ chunk })}\n\n`);
+          }
+        } catch {}
+      }
+    }
+  } finally {
+    res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+    res.end();
+  }
+}
+
 app.post("/api/ai", express.json({ limit: "4mb" }), async (req, res) => {
   try {
     const authHeader = req.headers.authorization || "";
@@ -576,8 +619,9 @@ app.post("/api/ai", express.json({ limit: "4mb" }), async (req, res) => {
 
     const { model, messages, persona, tabContext, stream } = req.body || {};
     const isOpenRouter = ALLOWED_OPENROUTER_MODELS.has(model);
+    const isOpenAI = ALLOWED_OPENAI_MODELS.has(model);
     const isGemini = ALLOWED_GEMINI_MODELS.has(model);
-    if (!isOpenRouter && !isGemini) {
+    if (!isOpenRouter && !isOpenAI && !isGemini) {
       return res.status(400).json({ error: "Unsupported AI model" });
     }
     if (!Array.isArray(messages) || messages.length === 0 || messages.length > 60) {
@@ -596,7 +640,7 @@ app.post("/api/ai", express.json({ limit: "4mb" }), async (req, res) => {
       const orKeys = (process.env.OPENROUTER_API_KEY || "").split(",").map((k) => k.trim()).filter(Boolean);
       if (orKeys.length === 0) return res.status(500).json({ error: "OPENROUTER_API_KEY is not configured on the server" });
 
-      const orMessages = buildOpenRouterMessages(systemText, messages);
+      const orMessages = buildChatCompletionsMessages(systemText, messages);
       if (orMessages.length <= 1) return res.status(400).json({ error: "Empty prompt" });
 
       const referer = String(req.headers.origin || `https://${req.headers.host || "pixelated.app"}`).slice(0, 200);
@@ -630,41 +674,8 @@ app.post("/api/ai", express.json({ limit: "4mb" }), async (req, res) => {
           lastErr = errData.error?.message || `HTTP ${r.status}`;
           if (![429, 403, 502, 503].includes(r.status)) break;
         }
-
         if (!upstream) return res.status(502).json({ error: lastErr });
-
-        res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-        res.setHeader("Cache-Control", "no-cache, no-transform");
-        res.setHeader("Connection", "keep-alive");
-        res.flushHeaders?.();
-
-        const reader = upstream.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        try {
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split("\n");
-            buffer = lines.pop() || "";
-            for (const line of lines) {
-              if (!line.startsWith("data:")) continue;
-              const jsonStr = line.slice(5).trim();
-              if (!jsonStr || jsonStr === "[DONE]") continue;
-              try {
-                const parsed = JSON.parse(jsonStr);
-                const chunk = parsed.choices?.[0]?.delta?.content || "";
-                if (chunk) {
-                  res.write(`data: ${JSON.stringify({ chunk })}\n\n`);
-                }
-              } catch {}
-            }
-          }
-        } finally {
-          res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-          res.end();
-        }
+        await pipeOpenAICompatibleStream(upstream, res);
         return;
       }
 
@@ -684,6 +695,63 @@ app.post("/api/ai", express.json({ limit: "4mb" }), async (req, res) => {
         if (r.ok) return res.json({ text: data.choices?.[0]?.message?.content || "(no response)" });
         lastErr = data.error?.message || `HTTP ${r.status}`;
         if (![429, 403, 502, 503].includes(r.status)) break;
+      }
+      return res.status(502).json({ error: lastErr });
+    }
+
+    if (isOpenAI) {
+      const oaiKeys = (process.env.OPENAI_API_KEY || "").split(",").map((k) => k.trim()).filter(Boolean);
+      if (oaiKeys.length === 0) return res.status(500).json({ error: "OPENAI_API_KEY is not configured on the server" });
+
+      const oaiMessages = buildChatCompletionsMessages(systemText, messages);
+      if (oaiMessages.length <= 1) return res.status(400).json({ error: "Empty prompt" });
+
+      const oaiPayload = {
+        model,
+        messages: oaiMessages,
+        max_completion_tokens: 4096,
+        stream: !!stream,
+      };
+
+      if (stream) {
+        let upstream = null;
+        let lastErr = "OpenAI stream failed";
+        for (const key of oaiKeys) {
+          const r = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${key}`,
+            },
+            body: JSON.stringify(oaiPayload),
+          });
+          if (r.ok && r.body) {
+            upstream = r;
+            break;
+          }
+          const errData = await r.json().catch(() => ({}));
+          lastErr = errData.error?.message || `HTTP ${r.status}`;
+          if (![429, 403, 500, 502, 503].includes(r.status)) break;
+        }
+        if (!upstream) return res.status(502).json({ error: lastErr });
+        await pipeOpenAICompatibleStream(upstream, res);
+        return;
+      }
+
+      let lastErr = "OpenAI request failed";
+      for (const key of oaiKeys) {
+        const r = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${key}`,
+          },
+          body: JSON.stringify(oaiPayload),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (r.ok) return res.json({ text: data.choices?.[0]?.message?.content || "(no response)" });
+        lastErr = data.error?.message || `HTTP ${r.status}`;
+        if (![429, 403, 500, 502, 503].includes(r.status)) break;
       }
       return res.status(502).json({ error: lastErr });
     }
