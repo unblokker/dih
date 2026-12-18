@@ -482,8 +482,6 @@ const ALLOWED_OPENAI_MODELS = new Set([
   "gpt-6-luna",
   "gpt-6.2-sol",
   "gpt-6.3-astra",
-  "gpt-5-mini",
-  "gpt-4o-mini",
 ]);
 
 const ALLOWED_GEMINI_MODELS = new Set([
