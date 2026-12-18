@@ -13,6 +13,7 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 const REACTIONS=['👍','❤️','😂','🔥','💀','🎉'];
+const DEFAULT_AI_MODEL='gpt-6-luna';
 
 let isSignup=false,currentUser=null,currentUserRole='user',currentUserUsername='',currentUserAvatar='',currentUserBio='',currentUserStatus='online',currentUserMuted=false;
 let chatUnsub=null,typingUnsub=null,metaUnsub=null,announceUnsub=null,usersUnsub=null,dmsUnsub=null,aiChatsUnsub=null,banUnsub=null,muteUnsub=null,selfUnsub=null,presenceTimer=null;
@@ -587,7 +588,29 @@ async function openProfileModal(uid){
   profileModal.classList.add('show');
 }
 
-/* Pixel AI (Markdown + KaTeX Math Rendering) */
+/* ==================== PIXEL AI (MODERN UI + MARKDOWN + KATEX) ==================== */
+const aiModelSelect=document.getElementById('aiModelSelect');
+aiModelSelect.value=DEFAULT_AI_MODEL;
+
+function syncAiModelPill(){
+  const opt=aiModelSelect.options[aiModelSelect.selectedIndex];
+  const pill=document.getElementById('aiModelPillText');
+  if(pill&&opt)pill.textContent=opt.textContent;
+}
+syncAiModelPill();
+aiModelSelect.addEventListener('change',syncAiModelPill);
+
+document.getElementById('aiToggleSidebarBtn').addEventListener('click',()=>{
+  document.getElementById('aiSidebar').classList.toggle('collapsed');
+});
+
+function resizeAiInput(){
+  const el=document.getElementById('aiInput');
+  el.style.height='auto';
+  el.style.height=Math.min(el.scrollHeight,160)+'px';
+}
+document.getElementById('aiInput').addEventListener('input',resizeAiInput);
+
 function renderMathFallback(expr){
   let s=escapeHtml(expr.trim());
   const sym={
@@ -667,30 +690,80 @@ function renderMarkdownInto(container,rawText){
 }
 
 function addAiMessage(role,text,image=''){
-  const c=document.getElementById('aiMessages'),el=document.createElement('div');el.className='ai-msg '+role;
-  const sender=document.createElement('div');sender.className='ai-sender';sender.textContent=role==='user'?'YOU':'PIXEL';
+  const c=document.getElementById('aiMessages');
+  const hero=c.querySelector('.ai-hero');if(hero)hero.remove();
+  const el=document.createElement('div');el.className='ai-msg '+role;
+
+  const top=document.createElement('div');top.className='ai-msg-top';
+  const sw=document.createElement('div');sw.className='ai-sender-wrap';
+  const av=document.createElement('div');av.className='ai-msg-av';av.textContent=role==='user'?'U':'PX';
+  const sender=document.createElement('span');sender.className='ai-sender';sender.textContent=role==='user'?(currentUserUsername||'YOU'):'PIXEL AI';
+  const tm=document.createElement('span');tm.className='ai-msg-time';tm.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  sw.append(av,sender,tm);
+  top.appendChild(sw);
+
+  if(role==='assistant'){
+    const copyMsgBtn=document.createElement('button');copyMsgBtn.className='ai-copy-msg-btn';copyMsgBtn.textContent='Copy';
+    copyMsgBtn.onclick=()=>{navigator.clipboard?.writeText(el.dataset.rawText||content.innerText||'');copyMsgBtn.textContent='Copied!';setTimeout(()=>copyMsgBtn.textContent='Copy',1200)};
+    top.appendChild(copyMsgBtn);
+  }
+
   const content=document.createElement('div');content.className='ai-content';
+  el.dataset.rawText=text||'';
   if(role==='assistant')renderMarkdownInto(content,text);else content.textContent=text;
-  el.append(sender,content);
+  el.append(top,content);
   if(image&&role==='user'){const im=document.createElement('img');im.className='ai-msg-img';im.src=image;el.appendChild(im)}
   c.appendChild(el);c.scrollTop=c.scrollHeight;return{el,content};
 }
 
+function renderAiWelcomeHero(container){
+  const hero=document.createElement('div');hero.className='ai-hero';
+  const orb=document.createElement('div');orb.className='ai-hero-orb';
+  orb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28" height="28"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="8" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="16" cy="13" r="1.5" fill="currentColor" stroke="none"/><path d="M12 7V4"/><circle cx="12" cy="3" r="1.5"/></svg>';
+  const h=document.createElement('h2');h.textContent='How can I help today?';
+  const p=document.createElement('p');p.textContent='Powered by GPT-6 Luna by default. Paste screenshots with Ctrl+V, read your open browser tab, or pick a starter below.';
+  const grid=document.createElement('div');grid.className='ai-starter-grid';
+
+  const starters=[
+    {t:'Solve & explain math',s:'Break down equations step-by-step with rendered LaTeX.',prompt:'Solve and explain step by step: ',persona:'tutor'},
+    {t:'Write or debug code',s:'Clean functions, bug fixes, and explanations.',prompt:'Help me write or debug code for: ',persona:'coder'},
+    {t:'Summarize active tab',s:'Attach the webpage you currently have open.',action:'tab',prompt:'Summarize the key points from this webpage.'},
+    {t:'Study & explain simply',s:'Turn tough topics into clear, easy notes.',prompt:'Explain this concept clearly with examples: ',persona:'tutor'}
+  ];
+  starters.forEach(st=>{
+    const card=document.createElement('button');card.className='ai-starter-card';
+    const ct=document.createElement('div');ct.className='ai-starter-title';ct.textContent=st.t;
+    const cs=document.createElement('div');cs.className='ai-starter-sub';cs.textContent=st.s;
+    card.append(ct,cs);
+    card.onclick=()=>{
+      if(st.persona)document.getElementById('aiPersonaSelect').value=st.persona;
+      if(st.action==='tab')document.getElementById('aiAttachTabBtn').click();
+      const inp=document.getElementById('aiInput');
+      inp.value=st.prompt;resizeAiInput();inp.focus();
+    };
+    grid.appendChild(card);
+  });
+
+  hero.append(orb,h,p,grid);
+  container.appendChild(hero);
+}
+
 function renderAiMessagesList(messages){
   const c=document.getElementById('aiMessages');c.textContent='';
-  if(!messages||messages.length===0){addAiMessage('assistant',"Hey! I'm Pixel AI. Paste screenshots (Ctrl+V), attach your active tab, or ask anything.");return}
+  if(!messages||messages.length===0){renderAiWelcomeHero(c);return}
   messages.forEach(m=>addAiMessage(m.role,m.text,m.image||''));
 }
 
 function renderAiChatsList(){
   const list=document.getElementById('aiChatList');list.textContent='';
-  aiChatsList.forEach(chat=>{
+  const q=(document.getElementById('aiChatSearch').value||'').trim().toLowerCase();
+  aiChatsList.filter(c=>!q||(c.title||'New Chat').toLowerCase().includes(q)).forEach(chat=>{
     const item=document.createElement('div');item.className='ai-chat-item'+(chat.id===activeAiChatId?' active':'');
     item.onclick=()=>{
       activeAiChatId=chat.id;aiHistory=Array.isArray(chat.messages)?chat.messages.slice():[];
-      const ms=document.getElementById('aiModelSelect');
-      if(chat.model&&[...ms.options].some(o=>o.value===chat.model))ms.value=chat.model;
-      else ms.value='gpt-6-luna';
+      if(chat.model&&[...aiModelSelect.options].some(o=>o.value===chat.model))aiModelSelect.value=chat.model;
+      else aiModelSelect.value=DEFAULT_AI_MODEL;
+      syncAiModelPill();
       renderAiMessagesList(aiHistory);renderAiChatsList();
     };
     const title=document.createElement('span');title.className='ai-chat-title';title.textContent=chat.title||'New Chat';
@@ -701,12 +774,19 @@ function renderAiChatsList(){
     item.append(title,ren,del);list.appendChild(item);
   });
 }
+document.getElementById('aiChatSearch').addEventListener('input',renderAiChatsList);
 
-document.getElementById('aiNewChatBtn').addEventListener('click',()=>{activeAiChatId=null;aiHistory=[];renderAiMessagesList([]);renderAiChatsList();document.getElementById('aiInput').focus()});
+document.getElementById('aiNewChatBtn').addEventListener('click',()=>{
+  activeAiChatId=null;aiHistory=[];
+  aiModelSelect.value=DEFAULT_AI_MODEL;syncAiModelPill();
+  renderAiMessagesList([]);renderAiChatsList();document.getElementById('aiInput').focus();
+});
 
 function updateAiCtxBar(){
-  const bar=document.getElementById('aiCtxBar'),lbl=document.getElementById('aiCtxLabel'),parts=[];
-  if(pendingAiTabCtx)parts.push(`Tab: ${pendingAiTabCtx.title}`);if(pendingAiImage)parts.push('Image attached');
+  const bar=document.getElementById('aiCtxBar'),lbl=document.getElementById('aiCtxLabel'),thumb=document.getElementById('aiCtxThumb'),parts=[];
+  if(pendingAiTabCtx)parts.push(`Tab: ${pendingAiTabCtx.title}`);
+  if(pendingAiImage){parts.push('Screenshot attached');thumb.src=pendingAiImage;thumb.style.display='block'}
+  else{thumb.src='';thumb.style.display='none'}
   if(parts.length>0){lbl.textContent=parts.join(' · ');bar.classList.add('show')}else bar.classList.remove('show');
 }
 document.getElementById('aiClearCtxBtn').addEventListener('click',()=>{pendingAiTabCtx=null;pendingAiImage='';updateAiCtxBar()});
@@ -731,7 +811,9 @@ async function saveAiChatToAccount(model){
 async function runAiRequest(reqMessages,model){
   const persona=document.getElementById('aiPersonaSelect').value,msgWrap=document.getElementById('aiMessages'),sb=document.getElementById('aiSend');
   sb.disabled=true;
-  const {el,content}=addAiMessage('assistant',''),le=document.createElement('div');le.className='ai-loading';le.textContent='Thinking';content.appendChild(le);
+  const {el,content}=addAiMessage('assistant','');
+  const dots=document.createElement('div');dots.className='ai-typing-dots';dots.innerHTML='<span></span><span></span><span></span>';
+  content.appendChild(dots);
   let fullReply='';
   try{
     const idToken=await currentUser.getIdToken();
@@ -743,10 +825,10 @@ async function runAiRequest(reqMessages,model){
       buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop()||'';
       for(const line of lines){
         if(!line.startsWith('data:'))continue;
-        try{const ev=JSON.parse(line.slice(5).trim());if(ev.chunk){fullReply+=ev.chunk;renderMarkdownInto(content,fullReply);msgWrap.scrollTop=msgWrap.scrollHeight}}catch{}
+        try{const ev=JSON.parse(line.slice(5).trim());if(ev.chunk){fullReply+=ev.chunk;el.dataset.rawText=fullReply;renderMarkdownInto(content,fullReply);msgWrap.scrollTop=msgWrap.scrollHeight}}catch{}
       }
     }
-    if(!fullReply){fullReply='(no response)';renderMarkdownInto(content,fullReply)}
+    if(!fullReply){fullReply='(no response)';el.dataset.rawText=fullReply;renderMarkdownInto(content,fullReply)}
     return fullReply;
   }catch(err){el.remove();addAiMessage('assistant','Error: '+err.message);return null}
   finally{sb.disabled=false;document.getElementById('aiInput').focus()}
@@ -754,8 +836,8 @@ async function runAiRequest(reqMessages,model){
 
 async function sendAi(){
   const inp=document.getElementById('aiInput'),t=inp.value.trim();if((!t&&!pendingAiImage)||!currentUser)return;
-  const model=document.getElementById('aiModelSelect').value,promptText=t||'Analyze this image.',img=pendingAiImage;
-  inp.value='';pendingAiImage='';updateAiCtxBar();
+  const model=aiModelSelect.value||DEFAULT_AI_MODEL,promptText=t||'Analyze this image.',img=pendingAiImage;
+  inp.value='';resizeAiInput();pendingAiImage='';updateAiCtxBar();
   if(aiHistory.length===0)document.getElementById('aiMessages').textContent='';
   addAiMessage('user',promptText,img);
   const userMsg={role:'user',text:promptText};if(img)userMsg.image=img;
@@ -766,12 +848,15 @@ async function sendAi(){
 document.getElementById('aiRegenBtn').addEventListener('click',async()=>{
   if(!currentUser||aiHistory.length===0)return;
   if(aiHistory[aiHistory.length-1].role==='assistant')aiHistory.pop();
-  const model=document.getElementById('aiModelSelect').value;renderAiMessagesList(aiHistory);
+  const model=aiModelSelect.value||DEFAULT_AI_MODEL;renderAiMessagesList(aiHistory);
   const reply=await runAiRequest(aiHistory,model);
   if(reply!==null){aiHistory.push({role:'assistant',text:reply});await saveAiChatToAccount(model)}
 });
 document.getElementById('aiSend').addEventListener('click',sendAi);
-document.getElementById('aiInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendAi()});
+document.getElementById('aiInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAi()}
+});
+renderAiMessagesList([]);
 
 /* Staff Panel */
 (function initSlowmodeSelect(){
