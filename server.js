@@ -464,7 +464,66 @@ app.get("/api/emu/*", async (req, res) => {
   }
 });
 
-/* ==================== AI STREAMING & VISION (OPENROUTER + OPENAI + GEMINI) ==================== */
+/* ==================== KATEX MATH PROXY ==================== */
+const KATEX_MIME = {
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".woff2": "font/woff2",
+  ".woff": "font/woff",
+  ".ttf": "font/ttf",
+};
+
+const katexCache = new Map();
+
+app.get("/api/katex/*", async (req, res) => {
+  const relPath = String(req.params[0] || "").trim();
+  if (
+    !relPath ||
+    relPath.length > 150 ||
+    relPath.startsWith("/") ||
+    relPath.includes("..") ||
+    relPath.includes("\\") ||
+    relPath.includes("\0")
+  ) {
+    return res.status(400).send("Invalid katex path");
+  }
+
+  const cached = katexCache.get(relPath);
+  if (cached && cached.exp > Date.now()) {
+    res.setHeader("Content-Type", cached.type);
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    return res.send(cached.buf);
+  }
+
+  const ext = path.posix.extname(relPath.toLowerCase());
+  const encodedPath = relPath.split("/").filter(Boolean).map(encodeURIComponent).join("/");
+  const urls = [
+    `https://cdn.jsdelivr.net/npm/katex@0.16.36/dist/${encodedPath}`,
+    `https://unpkg.com/katex@0.16.36/dist/${encodedPath}`,
+  ];
+
+  for (const url of urls) {
+    try {
+      const r = await fetch(url, {
+        headers: { "User-Agent": "PixelatedApp/1.0" },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!r.ok) continue;
+      const buf = Buffer.from(await r.arrayBuffer());
+      const type = KATEX_MIME[ext] || r.headers.get("content-type") || "application/octet-stream";
+      if (buf.length <= 2_000_000) {
+        if (katexCache.size >= 60) katexCache.clear();
+        katexCache.set(relPath, { buf, type, exp: Date.now() + 86_400_000 });
+      }
+      res.setHeader("Content-Type", type);
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      return res.send(buf);
+    } catch {}
+  }
+  return res.status(404).send("KaTeX asset not found");
+});
+
+/* ==================== AI STREAMING & VISION (OPENAI + OPENROUTER + GEMINI) ==================== */
 const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyBhA-QbHGTeiea_LOcSFXWYzo1Mt0YSJh8";
 const tokenCache = new Map();
 const aiRateLimit = new Map();
@@ -490,11 +549,13 @@ const ALLOWED_GEMINI_MODELS = new Set([
   "gemini-2.5-flash",
 ]);
 
+const MATH_FORMAT_RULE = " When writing math equations or symbols, always use standard LaTeX delimiters ($...$ for inline math and $$...$$ for block equations).";
+
 const PERSONA_PROMPTS = {
-  general: "You are Pixel AI, a helpful, friendly, and clear assistant.",
-  tutor: "You are Pixel AI in Study Tutor mode. Explain concepts step-by-step, check understanding, and break problems into clear pieces instead of just giving bare answers.",
-  coder: "You are Pixel AI in Coder mode. Give clean, working, well-structured code with concise explanations and edge-case notes.",
-  concise: "You are Pixel AI in Concise mode. Answer accurately in as few words/bullet points as possible.",
+  general: "You are Pixel AI, a helpful, friendly, and clear assistant." + MATH_FORMAT_RULE,
+  tutor: "You are Pixel AI in Study Tutor mode. Explain concepts step-by-step, check understanding, and break problems into clear pieces instead of just giving bare answers." + MATH_FORMAT_RULE,
+  coder: "You are Pixel AI in Coder mode. Give clean, working, well-structured code with concise explanations and edge-case notes." + MATH_FORMAT_RULE,
+  concise: "You are Pixel AI in Concise mode. Answer accurately in as few words/bullet points as possible." + MATH_FORMAT_RULE,
 };
 
 async function verifyFirebaseToken(idToken) {
