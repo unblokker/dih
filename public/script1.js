@@ -711,26 +711,7 @@ function renderAiEmptyState(container){
   const wrap=document.createElement('div');wrap.className='ai-empty';
   const title=document.createElement('div');title.className='ai-empty-title';title.textContent='▓▒░ PIXELATED AI';
   const sub=document.createElement('div');sub.className='ai-empty-sub';sub.textContent='Paste screenshots (Ctrl+V), attach your active browser tab, or ask a question.';
-  const row=document.createElement('div');row.className='ai-quick-row';
-
-  const prompts=[
-    {label:'Solve math step-by-step',prompt:'Solve and explain step by step: ',persona:'tutor'},
-    {label:'Write or debug code',prompt:'Help me write or debug code for: ',persona:'coder'},
-    {label:'Summarize active tab',action:'tab',prompt:'Summarize the key points from this page.'},
-    {label:'Explain a concept',prompt:'Explain this clearly: ',persona:'general'}
-  ];
-  prompts.forEach(p=>{
-    const chip=document.createElement('button');chip.className='ai-quick-chip';chip.textContent=p.label;
-    chip.onclick=()=>{
-      if(p.persona)document.getElementById('aiPersonaSelect').value=p.persona;
-      if(p.action==='tab')document.getElementById('aiAttachTabBtn').click();
-      const inp=document.getElementById('aiInput');
-      inp.value=p.prompt;resizeAiInput();inp.focus();
-    };
-    row.appendChild(chip);
-  });
-
-  wrap.append(title,sub,row);
+  wrap.append(title,sub);
   container.appendChild(wrap);
 }
 
